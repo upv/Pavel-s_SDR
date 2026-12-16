@@ -6,7 +6,13 @@
 
 - **[An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation](https://upv.github.io/Pavel-s_SDR/publications/5g-testbed-part-1/)** — Part I of a series, by Pavel Uydanov. Includes the full article, experimental results, figures, references and the published PDF. [Zenodo / DOI](https://doi.org/10.5281/zenodo.25275614).
 
-Related research: [WirelessNN](https://github.com/upv/WirelessNN) (5G NR receiver simulation and channel estimation) · [SVD Lab](https://github.com/upv/Pavel-s_SVD) (matrix factorization benchmarks).
+## Archived research software
+
+- **Pavel's SDR Lab v0.1.0** — software-only synchronization and E316 research tools. [GitHub release](https://github.com/upv/Pavel-s_SDR/releases/tag/v0.1.0) · [DOI: 10.5281/zenodo.25297987](https://doi.org/10.5281/zenodo.25297987).
+- **[WirelessNN](https://github.com/upv/WirelessNN) v0.1.0** — 5G NR receiver simulation and channel estimation. [GitHub release](https://github.com/upv/WirelessNN/releases/tag/v0.1.0) · [DOI: 10.5281/zenodo.25297948](https://doi.org/10.5281/zenodo.25297948).
+- **[SVD Lab](https://github.com/upv/Pavel-s_SVD) v0.3.0** — matrix factorization benchmarks. [GitHub release](https://github.com/upv/Pavel-s_SVD/releases/tag/v0.3.0) · [DOI: 10.5281/zenodo.25297972](https://doi.org/10.5281/zenodo.25297972).
+
+The SDR software DOI is distinct from the technical report DOI above.
 
 Эксперименты с SDR-платами: ADALM-Pluto, ANTSDR E310/E316, USRP B210, KrakenSDR,
 Orange Pi AI Pro (Ascend). Синхронизация по последовательностям Задова–Чу,
