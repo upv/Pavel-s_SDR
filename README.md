@@ -2,9 +2,11 @@
 
 ## Publications
 
-**[Research website](https://upv.github.io/Pavel-s_SDR/)** · [Publication source files](publications/5g-testbed-part-1/)
+**[Research website](https://upv.github.io/Pavel-s_SDR/)** · [Zenodo community](https://zenodo.org/communities/wireless-intelligence-lab/) · [ORCID](https://orcid.org/0009-0008-0633-9570) · [Publication source files](publications/5g-testbed-part-1/)
 
 - **[An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation](https://upv.github.io/Pavel-s_SDR/publications/5g-testbed-part-1/)** — Part I of a series, by Pavel Uydanov. Includes the full article, experimental results, figures, references and the published PDF. [Zenodo / DOI](https://doi.org/10.5281/zenodo.25275614).
+
+Related research: [WirelessNN](https://github.com/upv/WirelessNN) (5G NR receiver simulation and channel estimation) · [SVD Lab](https://github.com/upv/Pavel-s_SVD) (matrix factorization benchmarks).
 
 Эксперименты с SDR-платами: ADALM-Pluto, ANTSDR E310/E316, USRP B210, KrakenSDR,
 Orange Pi AI Pro (Ascend). Синхронизация по последовательностям Задова–Чу,
