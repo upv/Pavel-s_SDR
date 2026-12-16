@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://upv.github.io/Pavel-s_SDR/sitemap.xml

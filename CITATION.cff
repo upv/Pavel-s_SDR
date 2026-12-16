@@ -1,34 +1,27 @@
 cff-version: "1.2.0"
-message: "If you use this project in your research, please cite it using the metadata below."
-title: "Pavel's SDR Lab"
-type: "software"
+message: "If you use this software, please cite this software release. Cite the related technical report separately."
+title: "Pavel's SDR Lab: SDR synchronization and ANTSDR E316 PUSCH research tools"
+type: software
 authors:
-  -
-    family-names: "Uydanov"
-    given-names: "Pavel"
+  - family-names: Uydanov
+    given-names: Pavel
     orcid: "https://orcid.org/0009-0008-0633-9570"
 repository-code: "https://github.com/upv/Pavel-s_SDR"
 url: "https://upv.github.io/Pavel-s_SDR/"
-license: "MIT"
+version: "0.1.0"
+license: MIT
 keywords:
   - "software-defined radio"
   - "5G NR"
-  - "MIMO"
-  - "OpenAirInterface"
-  - "experimental testbed"
-abstract: "Research software and experimental materials for software-defined radio and wireless physical-layer research. Individual publications have their own licensing."
-preferred-citation:
-  type: "report"
-  title: "An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation"
-  authors:
-    -
-      family-names: "Uydanov"
-      given-names: "Pavel"
-      orcid: "https://orcid.org/0009-0008-0633-9570"
-  year: 2026
-  month: 12
-  doi: "10.5281/zenodo.25275614"
-  url: "https://doi.org/10.5281/zenodo.25275614"
-  version: "1.0"
-  publisher:
-    name: "Zenodo"
+  - "PUSCH"
+  - synchronization
+references:
+  - type: report
+    title: "An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation"
+    authors:
+      - family-names: Uydanov
+        given-names: Pavel
+        orcid: "https://orcid.org/0009-0008-0633-9570"
+    year: 2026
+    doi: "10.5281/zenodo.25275614"
+    url: "https://doi.org/10.5281/zenodo.25275614"

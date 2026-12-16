@@ -1,34 +1,32 @@
-# Pavel's SDR Lab
+# Pavel's SDR Lab — research software snapshot
 
-## Publications
+This software-only release contains the maintained SDR synchronization examples and experimental ANTSDR E316 PUSCH tools. It is not a complete implementation of the eight-channel P151Q testbed described in the separate technical report.
 
-**[Research website](https://upv.github.io/Pavel-s_SDR/)** · [Zenodo community](https://zenodo.org/communities/wireless-intelligence-lab/) · [ORCID](https://orcid.org/0009-0008-0633-9570) · [Publication source files](publications/5g-testbed-part-1/)
+**[Research website](https://upv.github.io/Pavel-s_SDR/)** · [Zenodo community](https://zenodo.org/communities/wireless-intelligence-lab/) · [ORCID](https://orcid.org/0009-0008-0633-9570)
 
-- **[An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation](https://upv.github.io/Pavel-s_SDR/publications/5g-testbed-part-1/)** — Part I of a series, by Pavel Uydanov. Includes the full article, experimental results, figures, references and the published PDF. [Zenodo / DOI](https://doi.org/10.5281/zenodo.25275614).
+## Contents
 
-Related research: [WirelessNN](https://github.com/upv/WirelessNN) (5G NR receiver simulation and channel estimation) · [SVD Lab](https://github.com/upv/Pavel-s_SVD) (matrix factorization benchmarks).
+| Directory | Contents |
+| --- | --- |
+| [Code_TT/](Code_TT/) | Zadoff–Chu correlation and timing/frequency-offset estimation examples |
+| [nr_pusch_e316/](nr_pusch_e316/README.md) | Experimental ANTSDR E316 PUSCH tools that interface with [WirelessNN](https://github.com/upv/WirelessNN) |
+| [tests/](tests/) | Automated tests for the synchronization examples |
 
-Эксперименты с SDR-платами: ADALM-Pluto, ANTSDR E310/E316, USRP B210, KrakenSDR,
-Orange Pi AI Pro (Ascend). Синхронизация по последовательностям Задова–Чу,
-оценка STO/CFO, OFDM, приём 5G NR PUSCH.
+## Run the synchronization tests
 
-| Папка | Что внутри |
-|---|---|
-| [`nr_pusch_e316/`](nr_pusch_e316/README.md) | Приёмник и передатчик 5G NR PUSCH из симулятора WirelessNN для ANTSDR E316 |
-| [`Code_TT/`](Code_TT) | Задачи по синхронизации: корреляция ZC (`zc_rs.py`), оценка STO и CFO по CP (`zc_part2.py`) |
-| [`tests/`](tests) | Тесты pytest для `Code_TT` |
-| [`archive/`](archive) | Ранние скрипты и ноутбуки (Pluto, E310, Kraken, Ascend, GNU Radio), записи сигналов |
-
-## Запуск тестов
-
-```
+```bash
 pip install -r Code_TT/requirements.txt
 pytest -v tests
 ```
 
-## Лицензия
+The E316 experiments need a compatible WirelessNN environment and, for hardware use, an appropriate SDR setup. Consult the module documentation. The repository's automated synchronization tests do not establish validation of every hardware configuration.
 
-MIT, см. [LICENSE](LICENSE).
+## Research and citation
 
-The report in [publications/5g-testbed-part-1](publications/5g-testbed-part-1/LICENSE.md) has a separate CC BY 4.0 license, with a stated exception for the credited third-party illustration.
+[An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation](https://doi.org/10.5281/zenodo.25275614) — technical report, published separately.
 
+Cite the software release using [CITATION.cff](CITATION.cff); the report has its own DOI and licensing. Related research: [WirelessNN](https://github.com/upv/WirelessNN) and [SVD Lab](https://github.com/upv/Pavel-s_SVD).
+
+## Archive scope and license
+
+This software snapshot is MIT-licensed; see [LICENSE](LICENSE). The full repository's [main branch](https://github.com/upv/Pavel-s_SDR/tree/main) retains the publication, website, publication-specific license, and earlier research materials. Those files are intentionally outside this software archive.

@@ -1,0 +1,35 @@
+{
+  "creators": [
+    {
+      "name": "Uydanov, Pavel",
+      "orcid": "0009-0008-0633-9570"
+    }
+  ],
+  "title": "Pavel's SDR Lab: SDR synchronization and ANTSDR E316 PUSCH research tools",
+  "description": "A versioned research software snapshot containing Zadoff–Chu sequence synchronization, timing and frequency-offset estimation examples, and experimental ANTSDR E316 PUSCH tools interfacing with WirelessNN. It includes maintained software, tests and usage documentation. It does not contain the separate eight-channel P151Q report, its figures, research website, or historical captures and notebooks. See the linked technical report for research context and limitations.",
+  "access_right": "open",
+  "license": "mit",
+  "upload_type": "software",
+  "language": "eng",
+  "keywords": [
+    "software-defined radio",
+    "5G NR",
+    "PUSCH",
+    "synchronization",
+    "channel estimation",
+    "OFDM",
+    "ANTSDR",
+    "wireless physical layer"
+  ],
+  "communities": [
+    {
+      "identifier": "wireless-intelligence-lab"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://doi.org/10.5281/zenodo.25275614",
+      "relation": "references"
+    }
+  ]
+}
