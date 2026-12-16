@@ -17,6 +17,11 @@ URL = BASE + 'publications/5g-testbed-part-1/'
 TITLE = 'An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation'
 DOI = '10.5281/zenodo.25275614'
 DESCRIPTION = 'An eight-channel 5G SDR testbed with PuZhi P151Q, OpenAirInterface and commercial UEs: architecture, channel estimation, traffic, phase calibration and multi-user experiments.'
+SEARCH_CONFIG = json.loads((ROOT / 'site-assets/search-verification.json').read_text())
+for field in ('google_site_verification', 'bing_site_verification', 'indexnow_key'):
+    value = SEARCH_CONFIG.get(field)
+    if value is not None and not re.fullmatch(r'[A-Za-z0-9_-]{8,128}', value):
+        raise ValueError('Invalid public search verification value: ' + field)
 
 
 def diagram(source, number):
@@ -71,6 +76,11 @@ def diagram(source, number):
 
 def shell(title, description, canonical, body, prefix, scholarly=False):
     extra=''
+    if canonical == BASE:
+        for field, name in [('google_site_verification', 'google-site-verification'), ('bing_site_verification', 'msvalidate.01')]:
+            value = SEARCH_CONFIG.get(field)
+            if value:
+                extra += f'\n<meta name="{name}" content="{html.escape(value, quote=True)}">'
     if scholarly:
         fields={'citation_title':TITLE,'citation_author':'Uydanov, Pavel','citation_publication_date':'2026/12/16','citation_pdf_url':URL+'eight-channel-5g-testbed.pdf','citation_doi':DOI,'citation_language':'en','DC.identifier':'doi:'+DOI,'DC.creator':'Pavel Uydanov','DC.type':'Text','DC.language':'en'}
         extra='\n'.join(f'<meta name="{k}" content="{html.escape(v,quote=True)}">' for k,v in fields.items())
@@ -115,6 +125,9 @@ def main():
     (OUT/'index.html').write_text(shell('SDR & 5G research | Pavel Uydanov',DESCRIPTION,BASE,landing,''))
     (OUT/'404.html').write_text(shell('Page not found | Pavel Uydanov','This page could not be found.',BASE+'404.html','<h1>Page not found</h1><p><a href="'+BASE+'">Return to publications</a></p>',BASE))
     (OUT/'.nojekyll').write_text('')
+    if SEARCH_CONFIG.get('indexnow_key'):
+        key = SEARCH_CONFIG['indexnow_key']
+        (OUT / (key + '.txt')).write_text(key, encoding='utf-8')
     (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+BASE+'sitemap.xml\n')
     (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+u+'</loc></url>' for u in [BASE,URL])+'</urlset>\n')
     print(json.dumps({'html_pages':4,'diagrams':4,'source_bytes':len(source.encode()),'article_url':URL}))

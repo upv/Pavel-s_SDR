@@ -16,3 +16,11 @@ The builder copies an explicit public-file allowlist, converts the article to st
 Check all relative links and section anchors, compare the PDF hash with `publications/5g-testbed-part-1/SHA256SUMS`, and preview the home page and article on desktop and mobile before publishing. The root repository license is separate from the publication license. Preserve the third-party OpenAirInterface illustration credit and exception.
 
 Pages uses **Deploy from a branch**, branch **main**, folder **/docs**. Search inclusion and ranking remain the responsibility of external search engines; a successful deployment does not establish indexing.
+
+## Search service verification
+
+`site-assets/search-verification.json` contains public website-verification values only. Copy the `content` value supplied by Google Search Console into `google_site_verification`, and the Bing `msvalidate.01` value into `bing_site_verification`. Leave unconfigured services as `null`. Never place passwords, personal access tokens, OAuth credentials or private keys in this file. Rebuild and commit the configuration together with the generated homepage; the verification tags are retained on later builds.
+
+Use the URL-prefix property `https://upv.github.io/Pavel-s_SDR/`. After publishing a verification tag, confirm that it appears in the live homepage source, then complete verification in the service's dashboard. Submit `https://upv.github.io/Pavel-s_SDR/sitemap.xml`. The project-directory `robots.txt` does not govern the `upv.github.io` host, so its sitemap directive is not a substitute for direct submission.
+
+The builder also publishes the IndexNow ownership file named after `indexnow_key`. Its public URL is `https://upv.github.io/Pavel-s_SDR/{indexnow_key}.txt`. For submissions use host `upv.github.io`, that URL as `keyLocation`, and only URLs within `/Pavel-s_SDR/`. A 200 receipt confirms notification, while 202 means key validation remains pending; neither proves search indexing. No recurring IndexNow submission is configured by the builder.
