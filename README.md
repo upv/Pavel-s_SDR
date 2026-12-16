@@ -1,5 +1,9 @@
 # Pavel-s_SDR
 
+## Publications
+
+- **[An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation](publications/5g-testbed-part-1/README.md)** — Part I of a series, by Pavel Uydanov. Includes the full article, experimental results, figures, references and the published PDF. [Zenodo / DOI](https://doi.org/10.5281/zenodo.25275614).
+
 Эксперименты с SDR-платами: ADALM-Pluto, ANTSDR E310/E316, USRP B210, KrakenSDR,
 Orange Pi AI Pro (Ascend). Синхронизация по последовательностям Задова–Чу,
 оценка STO/CFO, OFDM, приём 5G NR PUSCH.
@@ -21,3 +25,6 @@ pytest -v tests
 ## Лицензия
 
 MIT, см. [LICENSE](LICENSE).
+
+The report in [publications/5g-testbed-part-1](publications/5g-testbed-part-1/LICENSE.md) has a separate CC BY 4.0 license, with a stated exception for the credited third-party illustration.
+

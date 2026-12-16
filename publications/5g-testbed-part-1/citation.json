@@ -1,0 +1,27 @@
+[
+  {
+    "id": "uydanov2026eightchannel",
+    "type": "report",
+    "title": "An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation",
+    "author": [
+      {
+        "family": "Uydanov",
+        "given": "Pavel"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          16
+        ]
+      ]
+    },
+    "version": "1.0",
+    "publisher": "Zenodo",
+    "DOI": "10.5281/zenodo.25275614",
+    "URL": "https://doi.org/10.5281/zenodo.25275614",
+    "note": "Part I of a series on building and using a multichannel 5G research testbed."
+  }
+]
