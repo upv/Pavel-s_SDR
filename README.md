@@ -1,4 +1,4 @@
-# Pavel-s_SDR
+# Pavel's SDR Lab
 
 ## Publications
 
