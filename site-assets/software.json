@@ -1,0 +1,109 @@
+[
+  {
+    "slug": "wirelessnn",
+    "shortName": "WirelessNN",
+    "repo": "WirelessNN",
+    "version": "v0.1.0",
+    "doi": "10.5281/zenodo.25297948",
+    "description": "A 5G NR link-level research simulator for assessing channel estimation, neural and conventional PUSCH receivers, interference rejection and coded BER/BLER on comparable channel conditions.",
+    "use": "WirelessNN is intended for PHY algorithm research: compare a proposed receiver or estimator against conventional baselines with the same simulated slots, channel configuration, antenna array and SNR sweep. It uses NVIDIA Sionna PHY 2 and PyTorch.",
+    "features": [
+      "Shared evaluation for classical LS/LMMSE and learned channel-estimation methods, with neural-estimator plugins and documented trained checkpoints.",
+      "Conventional receiver baselines, including interference rejection combining, and BER/BLER versus SNR and working-point comparisons.",
+      "Reproducible simulation examples, benchmark configurations, test cases and a documented two-UE experimental example."
+    ],
+    "repro": "Begin with the versioned README and its quick-start simulation. Record the simulator version, channel model, antenna configuration, SNR definition, random seeds and hardware when reporting comparisons. A CPU is sufficient for the quick-start; larger campaigns may require a GPU.",
+    "limits": "This is research software, not a production modem. Results and hardware support depend on the configuration and documented validation; trained checkpoints do not establish performance across all channel models or devices.",
+    "language": [
+      "Python"
+    ],
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "licenseLabel": "Apache-2.0",
+    "relatedReport": true,
+    "title": "WirelessNN: 5G NR uplink receiver and channel-estimation simulator",
+    "keywords": [
+      "5G NR",
+      "PUSCH",
+      "MIMO",
+      "channel estimation",
+      "neural receivers",
+      "physical layer",
+      "Sionna",
+      "PyTorch",
+      "link-level simulation",
+      "AI-RAN"
+    ],
+    "date": "2026-12-16"
+  },
+  {
+    "slug": "svd-lab",
+    "shortName": "SVD Lab",
+    "repo": "Pavel-s_SVD",
+    "version": "v0.3.0",
+    "doi": "10.5281/zenodo.25297972",
+    "description": "A numerical linear algebra research toolkit for benchmarking singular value decomposition and matrix factorization methods on CPU and GPU using accuracy, orthogonality and runtime measurements.",
+    "use": "SVD Lab is designed for algorithm developers who want to implement or compare an SVD method under a shared test protocol. It supports experiments with Python, C++ and CUDA implementations and a fixed collection of test matrices.",
+    "features": [
+      "Evaluate reconstruction error, orthogonality and singular-value accuracy against an FP64 reference.",
+      "Compare implementation runtime, median timing and per-matrix pass/fail results using reproducible benchmark configurations.",
+      "Study algorithms and experimental backends through implementation examples, tutorials, notebooks and recorded experiment results."
+    ],
+    "repro": "Use the archived release's quick-start and test matrices. Report the algorithm, data type, device, matrix dimensions, matrix conditioning and benchmark configuration, and distinguish runtime from error metrics.",
+    "limits": "Recorded timings apply to the stated test environments; experimental implementations are not guaranteed to be faster than vendor libraries or validated on every CPU or GPU.",
+    "language": [
+      "Python",
+      "C++",
+      "CUDA"
+    ],
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "licenseLabel": "Apache-2.0",
+    "relatedReport": false,
+    "title": "SVD Lab: reproducible singular value decomposition experiments",
+    "keywords": [
+      "singular value decomposition",
+      "matrix factorization",
+      "numerical linear algebra",
+      "benchmarking",
+      "GPU computing",
+      "CUDA",
+      "PyTorch",
+      "numerical accuracy",
+      "research software"
+    ],
+    "date": "2026-12-16"
+  },
+  {
+    "slug": "sdr-lab",
+    "shortName": "Pavel's SDR Lab",
+    "repo": "Pavel-s_SDR",
+    "version": "v0.1.0",
+    "doi": "10.5281/zenodo.25297987",
+    "description": "Research software snapshot for software-defined radio synchronization, timing and frequency-offset estimation, and experimental ANTSDR E316 5G NR PUSCH tools.",
+    "use": "The software archive contains maintained experimental SDR utilities and integration code for laboratory research, separate from the published eight-channel P151Q technical report. Its scope is explicitly limited to the versioned code and tests.",
+    "features": [
+      "Zadoff–Chu sequence synchronization examples and timing and frequency-offset estimation utilities.",
+      "Experimental ANTSDR E316 PUSCH tools interfacing with WirelessNN.",
+      "Automated synchronization tests, module-level usage documentation and an explicit release provenance note."
+    ],
+    "repro": "Read the release README, module documentation and RELEASE.md before using the software. Record the software version and experimental configuration when citing results; the experimental E316 module requires a compatible WirelessNN environment.",
+    "limits": "The automated tests do not represent full hardware validation. The archive excludes the report PDF, its figures, the research website and historical captures and notebooks. Those publication materials have a separate DOI and licensing notice.",
+    "language": [
+      "Python"
+    ],
+    "license": "https://opensource.org/license/mit",
+    "licenseLabel": "MIT",
+    "relatedReport": true,
+    "title": "Pavel's SDR Lab: SDR synchronization and ANTSDR E316 PUSCH research tools",
+    "keywords": [
+      "software-defined radio",
+      "5G NR",
+      "PUSCH",
+      "synchronization",
+      "channel estimation",
+      "OFDM",
+      "ANTSDR",
+      "wireless physical layer"
+    ],
+    "date": "2026-12-16"
+  }
+]

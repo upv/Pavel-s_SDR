@@ -7,6 +7,7 @@ import shutil
 import textwrap
 import markdown
 from bs4 import BeautifulSoup
+from build_software import build_software, software_listing, canonical_url
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'publications/5g-testbed-part-1'
@@ -17,6 +18,7 @@ URL = BASE + 'publications/5g-testbed-part-1/'
 TITLE = 'An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation'
 DOI = '10.5281/zenodo.25275614'
 DESCRIPTION = 'An eight-channel 5G SDR testbed with PuZhi P151Q, OpenAirInterface and commercial UEs: architecture, channel estimation, traffic, phase calibration and multi-user experiments.'
+LANDING_DESCRIPTION = 'Independent wireless physical-layer research by Pavel Uydanov: 5G SDR testbed experiments, WirelessNN receiver and channel-estimation simulation, and SVD Lab matrix-factorization benchmarks.'
 SEARCH_CONFIG = json.loads((ROOT / 'site-assets/search-verification.json').read_text())
 for field in ('google_site_verification', 'bing_site_verification', 'indexnow_key'):
     value = SEARCH_CONFIG.get(field)
@@ -74,7 +76,7 @@ def diagram(source, number):
     return '<div class="diagram">'+''.join(parts)+'</svg></div>'
 
 
-def shell(title, description, canonical, body, prefix, scholarly=False):
+def shell(title, description, canonical, body, prefix, scholarly=False, structured=None):
     extra=''
     if canonical == BASE:
         for field, name in [('google_site_verification', 'google-site-verification'), ('bing_site_verification', 'msvalidate.01')]:
@@ -86,12 +88,18 @@ def shell(title, description, canonical, body, prefix, scholarly=False):
         extra='\n'.join(f'<meta name="{k}" content="{html.escape(v,quote=True)}">' for k,v in fields.items())
         data={'@context':'https://schema.org','@type':'ScholarlyArticle','headline':TITLE,'description':DESCRIPTION,'author':{'@type':'Person','name':'Pavel Uydanov','identifier':'https://orcid.org/0009-0008-0633-9570'},'datePublished':'2026-12-16','version':'1.0','inLanguage':'en','url':URL,'identifier':'https://doi.org/'+DOI,'license':'https://creativecommons.org/licenses/by/4.0/','encoding':{'@type':'MediaObject','contentUrl':URL+'eight-channel-5g-testbed.pdf','encodingFormat':'application/pdf'},'isPartOf':{'@type':'CreativeWorkSeries','name':'Multichannel 5G Research Testbed'}}
         extra+='\n<script type="application/ld+json">'+json.dumps(data).replace('<','\\u003c')+'</script>'
+
+    if structured:
+        extra += '\n<script type="application/ld+json">' + json.dumps(structured).replace('<','\\u003c') + '</script>'
+    software_nav = f'<a href="{prefix}index.html#software">Software</a>' if canonical == BASE or structured else ''
+    social = '<meta name="twitter:card" content="summary">' if structured else f'<meta property="og:image" content="{URL}assets/testbed.jpg"><meta name="twitter:card" content="summary_large_image">'
+    footer = f'<a href="{prefix}index.html#software">Research software</a><a href="https://doi.org/{DOI}">Technical report DOI</a><a href="https://zenodo.org/communities/wireless-intelligence-lab/">Pavel\'s SDR Lab on Zenodo</a>' if structured else f'<a href="{prefix}publications/5g-testbed-part-1/license.html">CC BY 4.0 · third-party illustration exception</a><a href="https://doi.org/{DOI}">Version of record on Zenodo</a><a href="https://zenodo.org/communities/wireless-intelligence-lab/">Pavel\'s SDR Lab on Zenodo</a>'
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(description,quote=True)}"><meta name="author" content="Pavel Uydanov"><meta name="robots" content="index, follow, max-image-preview:large">
-<link rel="canonical" href="{canonical}"><meta property="og:title" content="{html.escape(title,quote=True)}"><meta property="og:description" content="{html.escape(description,quote=True)}"><meta property="og:site_name" content="Pavel's SDR Lab"><meta property="og:type" content="{'article' if scholarly else 'website'}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{URL}assets/testbed.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="{prefix}style.css">{extra}</head>
-<body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="{prefix}index.html">Pavel's SDR Lab <span class="meta">/ Pavel Uydanov</span></a><nav aria-label="Main navigation"><a href="{prefix}index.html#publications">Publications</a><a href="https://orcid.org/0009-0008-0633-9570">ORCID</a><a href="https://github.com/upv/Pavel-s_SDR">GitHub</a></nav></header>
-<main id="main" class="wrap">{body}</main><footer class="footer"><p>Independent research on software-defined radio and experimental 5G systems.</p><p><a href="{prefix}publications/5g-testbed-part-1/license.html">CC BY 4.0 · third-party illustration exception</a><a href="https://doi.org/{DOI}">Version of record on Zenodo</a><a href="https://zenodo.org/communities/wireless-intelligence-lab/">Pavel's SDR Lab on Zenodo</a></p></footer></body></html>'''
+<link rel="canonical" href="{canonical}"><meta property="og:title" content="{html.escape(title,quote=True)}"><meta property="og:description" content="{html.escape(description,quote=True)}"><meta property="og:site_name" content="Pavel's SDR Lab"><meta property="og:type" content="{'article' if scholarly else 'website'}"><meta property="og:url" content="{canonical}">{social}<link rel="stylesheet" href="{prefix}style.css">{extra}</head>
+<body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="{prefix}index.html">Pavel's SDR Lab <span class="meta">/ Pavel Uydanov</span></a><nav aria-label="Main navigation"><a href="{prefix}index.html#publications">Publications</a>{software_nav}<a href="https://orcid.org/0009-0008-0633-9570">ORCID</a><a href="https://github.com/upv/Pavel-s_SDR">GitHub</a></nav></header>
+<main id="main" class="wrap">{body}</main><footer class="footer"><p>Independent research on software-defined radio and experimental 5G systems.</p><p>{footer}</p></footer></body></html>'''
 
 
 def main():
@@ -121,16 +129,17 @@ def main():
     (ARTICLE/'index.html').write_text(shell(TITLE+' | Pavel Uydanov',DESCRIPTION,URL,article,'../../',True))
     license_text=(SOURCE/'LICENSE.md').read_text().replace('../../LICENSE','https://github.com/upv/Pavel-s_SDR/blob/main/LICENSE')
     (ARTICLE/'license.html').write_text(shell('Publication license | Pavel Uydanov','License and third-party illustration notice.',URL+'license.html','<article class="article">'+markdown.markdown(license_text)+'<p><a href="./">Back to the article</a></p></article>','../../'))
-    landing=f'''<p class="eyebrow">Open research notes &amp; technical reports</p><h1>Building and measuring<br>real 5G systems.</h1><p class="lead">A publication series on software-defined radio, multichannel hardware and experiments with OpenAirInterface and commercial user equipment.</p><p class="meta">Pavel Uydanov · Independent researcher</p><section id="publications" aria-labelledby="publications-title"><h2 id="publications-title">Publications</h2><div class="paper-card"><div class="copy"><p class="eyebrow">Part I · December 16, 2026</p><h2><a href="publications/5g-testbed-part-1/">{TITLE}</a></h2><p>Platform architecture, 5G signal processing and channel estimation, followed by transport, live-traffic, conducted phase-calibration and multi-user experiments.</p><div class="actions"><a class="button" href="publications/5g-testbed-part-1/">Read the article</a><a class="button secondary" href="publications/5g-testbed-part-1/eight-channel-5g-testbed.pdf">PDF</a></div><p class="meta">Technical report · Version 1.0 · <a href="https://doi.org/{DOI}">DOI: {DOI}</a></p></div><img src="publications/5g-testbed-part-1/assets/testbed.jpg" alt="The NVIDIA Spark host and eight-channel P151Q radio testbed"></div></section><section><h2>About this series</h2><p class="lead">Part I establishes the hardware and software platform and documents its initial measurements. Later articles will focus on calibration, channel estimation, multi-user reception and real-time signal processing.</p><p>Each report distinguishes measured results from hypotheses and states the configuration, method and limits of its experiments.</p></section><section id="software" aria-labelledby="software-title"><h2 id="software-title">Research software</h2><p>Versioned, open-source research snapshots published on December 16, 2026. Cite the corresponding software DOI when using these releases.</p><ul><li><strong><a href="https://github.com/upv/WirelessNN">WirelessNN</a></strong> — 5G NR uplink simulation, channel estimation and receiver benchmarking. <a href="https://github.com/upv/WirelessNN/releases/tag/v0.1.0">Release v0.1.0</a> · <a href="https://doi.org/10.5281/zenodo.25297948">DOI: 10.5281/zenodo.25297948</a></li><li><strong><a href="https://github.com/upv/Pavel-s_SVD">SVD Lab</a></strong> — numerical accuracy and performance benchmarks for matrix factorization on CPU and GPU. <a href="https://github.com/upv/Pavel-s_SVD/releases/tag/v0.3.0">Release v0.3.0</a> · <a href="https://doi.org/10.5281/zenodo.25297972">DOI: 10.5281/zenodo.25297972</a></li><li><strong><a href="https://github.com/upv/Pavel-s_SDR">Pavel&#39;s SDR Lab</a></strong> — synchronization examples and experimental ANTSDR E316 PUSCH research tools. <a href="https://github.com/upv/Pavel-s_SDR/releases/tag/v0.1.0">Release v0.1.0</a> · <a href="https://doi.org/10.5281/zenodo.25297987">DOI: 10.5281/zenodo.25297987</a></li></ul><p><a href="https://zenodo.org/communities/wireless-intelligence-lab/">Browse the laboratory&#39;s full Zenodo collection.</a></p></section>'''
-    (OUT/'index.html').write_text(shell("Pavel's SDR Lab | SDR & 5G research",DESCRIPTION,BASE,landing,''))
+    projects = build_software(ROOT, OUT, shell)
+    landing=f'''<p class="eyebrow">Open research notes &amp; technical reports</p><h1>Building and measuring<br>real 5G systems.</h1><p class="lead">A publication series on software-defined radio, multichannel hardware and experiments with OpenAirInterface and commercial user equipment.</p><p class="meta">Pavel Uydanov · Independent researcher</p><section id="publications" aria-labelledby="publications-title"><h2 id="publications-title">Publications</h2><div class="paper-card"><div class="copy"><p class="eyebrow">Part I · December 16, 2026</p><h2><a href="publications/5g-testbed-part-1/">{TITLE}</a></h2><p>Platform architecture, 5G signal processing and channel estimation, followed by transport, live-traffic, conducted phase-calibration and multi-user experiments.</p><div class="actions"><a class="button" href="publications/5g-testbed-part-1/">Read the article</a><a class="button secondary" href="publications/5g-testbed-part-1/eight-channel-5g-testbed.pdf">PDF</a></div><p class="meta">Technical report · Version 1.0 · <a href="https://doi.org/{DOI}">DOI: {DOI}</a></p></div><img src="publications/5g-testbed-part-1/assets/testbed.jpg" alt="The NVIDIA Spark host and eight-channel P151Q radio testbed"></div></section><section><h2>About this series</h2><p class="lead">Part I establishes the hardware and software platform and documents its initial measurements. Later articles will focus on calibration, channel estimation, multi-user reception and real-time signal processing.</p><p>Each report distinguishes measured results from hypotheses and states the configuration, method and limits of its experiments.</p></section>{software_listing(projects)}'''
+    (OUT/'index.html').write_text(shell("Pavel's SDR Lab | SDR & 5G research",LANDING_DESCRIPTION,BASE,landing,''))
     (OUT/'404.html').write_text(shell('Page not found | Pavel Uydanov','This page could not be found.',BASE+'404.html','<h1>Page not found</h1><p><a href="'+BASE+'">Return to publications</a></p>',BASE))
     (OUT/'.nojekyll').write_text('')
     if SEARCH_CONFIG.get('indexnow_key'):
         key = SEARCH_CONFIG['indexnow_key']
         (OUT / (key + '.txt')).write_text(key, encoding='utf-8')
     (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+BASE+'sitemap.xml\n')
-    (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+u+'</loc></url>' for u in [BASE,URL])+'</urlset>\n')
-    print(json.dumps({'html_pages':4,'diagrams':4,'source_bytes':len(source.encode()),'article_url':URL}))
+    (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+u+'</loc></url>' for u in [BASE,URL]+[canonical_url(p) for p in projects])+'</urlset>\n')
+    print(json.dumps({'html_pages':4+len(projects),'diagrams':4,'source_bytes':len(source.encode()),'article_url':URL}))
 
 
 if __name__ == '__main__':
