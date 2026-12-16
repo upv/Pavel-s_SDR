@@ -1,0 +1,124 @@
+"""Build the public research site from the reviewed publication files only."""
+from pathlib import Path
+import html
+import json
+import re
+import shutil
+import textwrap
+import markdown
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / 'publications/5g-testbed-part-1'
+OUT = ROOT / 'docs'
+ARTICLE = OUT / 'publications/5g-testbed-part-1'
+BASE = 'https://upv.github.io/Pavel-s_SDR/'
+URL = BASE + 'publications/5g-testbed-part-1/'
+TITLE = 'An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation'
+DOI = '10.5281/zenodo.25275614'
+DESCRIPTION = 'An eight-channel 5G SDR testbed with PuZhi P151Q, OpenAirInterface and commercial UEs: architecture, channel estimation, traffic, phase calibration and multi-user experiments.'
+
+
+def diagram(source, number):
+    """Render the four reviewed flowcharts as accessible, script-free SVG."""
+    labels = dict(re.findall(r'(\w+)\["?([^\]\n]+?)"?\]', source))
+    labels = {key: value.strip('"') for key, value in labels.items()}
+    clean = re.sub(r'\[.*?\]', '', source)
+    clean = re.sub(r'\|".*?"\|', '', clean)
+    edges = re.findall(r'(\w+)\s*(<-->|-->|---)\s*(\w+)', clean)
+    # Chained connections need their second edge captured independently.
+    if number == 3:
+        edges = [(a, '---', b) for row in [('A','E','I'),('B','F','J'),('C','G','K'),('D','H','L')] for a,b in zip(row,row[1:])]
+    if number == 1:
+        positions = {key: (20+i*182, 30) for i,key in enumerate(['RF','A','C','F','S'])}
+        width, height, boxw, boxh = 930, 155, 164, 90
+    elif number == 2:
+        positions = {'CORE':(330,20),'HOST':(330,140),'FPGA':(330,290),**{f'RF{i}':(15+i*236,450) for i in range(4)}}
+        width, height, boxw, boxh = 950, 565, 220, 84
+    elif number == 3:
+        positions = {key:(20+column*310,20+row*120) for row,keys in enumerate([('A','E','I'),('B','F','J'),('C','G','K'),('D','H','L')]) for column,key in enumerate(keys)}
+        width, height, boxw, boxh = 930, 500, 250, 80
+    else:
+        positions = {'A':(70,20),'B':(70,140),'C':(70,260),'D':(70,380),'E':(555,380),'F':(555,510),'G':(70,640),'H':(70,760),'I':(70,880),'J':(555,880)}
+        width, height, boxw, boxh = 950, 995, 315, 80
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-labelledby="diagram-title-{number}"><title id="diagram-title-{number}">{html.escape("; ".join(labels.values()))}</title><defs><marker id="arrow-{number}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5b7d88"/></marker></defs>']
+    for a, connection, b in edges:
+        ax,ay=positions[a]; bx,by=positions[b]
+        if ay == by:
+            x1,y1,x2,y2=ax+boxw,ay+boxh/2,bx,by+boxh/2
+        else:
+            x1,y1,x2,y2=ax+boxw/2,ay+boxh,bx+boxw/2,by
+        markers = f' marker-end="url(#arrow-{number})"' if connection != '---' else ''
+        if connection == '<-->': markers += f' marker-start="url(#arrow-{number})"'
+        if number == 4 and a == 'D' and b == 'G':
+            path=f'M {ax+boxw/2} {ay+boxh} V {by}'
+        elif number == 4 and a == 'F':
+            path=f'M {ax+boxw/2} {ay+boxh} V {by+boxh/2} H {bx+boxw}'
+        elif number == 2 and a == 'FPGA':
+            path=f'M {x1} {y1} V 420 H {x2} V {y2}'
+        else: path=f'M {x1} {y1} L {x2} {y2}'
+        parts.append(f'<path d="{path}" fill="none" stroke="#5b7d88" stroke-width="2"{markers}/>')
+    if number == 2:
+        parts.append('<text x="440" y="267" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#526474">40 Gb/s Ethernet / QSFP</text>')
+    for key,(x,y) in positions.items():
+        parts.append(f'<rect x="{x}" y="{y}" width="{boxw}" height="{boxh}" rx="9" fill="#f0f7f8" stroke="#b4d2d7"/>')
+        lines=textwrap.wrap(labels[key],max(17,int(boxw/9)))
+        for i,line in enumerate(lines):
+            yy=y+boxh/2-(len(lines)-1)*10+i*20+5
+            parts.append(f'<text x="{x+boxw/2}" y="{yy}" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#172b3b">{html.escape(line)}</text>')
+    return '<div class="diagram">'+''.join(parts)+'</svg></div>'
+
+
+def shell(title, description, canonical, body, prefix, scholarly=False):
+    extra=''
+    if scholarly:
+        fields={'citation_title':TITLE,'citation_author':'Uydanov, Pavel','citation_publication_date':'2026/12/16','citation_pdf_url':URL+'eight-channel-5g-testbed.pdf','citation_doi':DOI,'citation_language':'en','DC.identifier':'doi:'+DOI,'DC.creator':'Pavel Uydanov','DC.type':'Text','DC.language':'en'}
+        extra='\n'.join(f'<meta name="{k}" content="{html.escape(v,quote=True)}">' for k,v in fields.items())
+        data={'@context':'https://schema.org','@type':'ScholarlyArticle','headline':TITLE,'description':DESCRIPTION,'author':{'@type':'Person','name':'Pavel Uydanov','identifier':'https://orcid.org/0009-0008-0633-9570'},'datePublished':'2026-12-16','version':'1.0','inLanguage':'en','url':URL,'identifier':'https://doi.org/'+DOI,'license':'https://creativecommons.org/licenses/by/4.0/','encoding':{'@type':'MediaObject','contentUrl':URL+'eight-channel-5g-testbed.pdf','encodingFormat':'application/pdf'},'isPartOf':{'@type':'CreativeWorkSeries','name':'Multichannel 5G Research Testbed'}}
+        extra+='\n<script type="application/ld+json">'+json.dumps(data).replace('<','\\u003c')+'</script>'
+    return f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title><meta name="description" content="{html.escape(description,quote=True)}"><meta name="author" content="Pavel Uydanov"><meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="{canonical}"><meta property="og:title" content="{html.escape(title,quote=True)}"><meta property="og:description" content="{html.escape(description,quote=True)}"><meta property="og:type" content="{'article' if scholarly else 'website'}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{URL}assets/testbed.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="{prefix}style.css">{extra}</head>
+<body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="{prefix}index.html">Pavel Uydanov <span class="meta">/ SDR research</span></a><nav aria-label="Main navigation"><a href="{prefix}index.html#publications">Publications</a><a href="https://orcid.org/0009-0008-0633-9570">ORCID</a><a href="https://github.com/upv/Pavel-s_SDR">GitHub</a></nav></header>
+<main id="main" class="wrap">{body}</main><footer class="footer"><p>Independent research on software-defined radio and experimental 5G systems.</p><p><a href="{prefix}publications/5g-testbed-part-1/license.html">CC BY 4.0 · third-party illustration exception</a><a href="https://doi.org/{DOI}">Version of record on Zenodo</a></p></footer></body></html>'''
+
+
+def main():
+    ARTICLE.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(ROOT/'site-assets/style.css',OUT/'style.css')
+    # Explicit public-file allowlist: never copy workspace results or journals.
+    for name in ['eight-channel-5g-testbed.pdf','CITATION.bib','citation.json','LICENSE.md','SHA256SUMS','article.md','README.md']:
+        shutil.copyfile(SOURCE/name,ARTICLE/name)
+    for image in ['oai-core-official.png','phase-endpoints.png','phase-rms.png','testbed.jpg','throughput.png','ue.jpg']:
+        (ARTICLE/'assets').mkdir(exist_ok=True)
+        shutil.copyfile(SOURCE/'assets'/image,ARTICLE/'assets'/image)
+    source=(SOURCE/'article.md').read_text()
+    abstract=re.search(r'## Abstract\n\n(.*?)\n\n',source,re.S).group(1)
+    body=source[source.index('## Abstract'):]
+    counter=iter(range(1,5))
+    body=re.sub(r'```mermaid\n(.*?)```',lambda m:diagram(m.group(1),next(counter)),body,flags=re.S)
+    body=re.sub(r'```math\n.*?```','<div class="equation" role="math" aria-label="y equals H x plus n"><b>y</b> = <b>H</b><b>x</b> + <b>n</b></div>',body,flags=re.S)
+    converter=markdown.Markdown(extensions=['tables','fenced_code','toc','sane_lists'])
+    rendered=converter.convert(body)
+    soup=BeautifulSoup(rendered,'html.parser')
+    toc=[]
+    for heading in soup.find_all('h2'): toc.append(f'<li><a href="#{heading["id"]}">{heading.get_text()}</a></li>')
+    for table in soup.find_all('table'):
+        wrapper=soup.new_tag('div',attrs={'class':'table-scroll','tabindex':'0','role':'region','aria-label':'Scrollable data table'});table.wrap(wrapper)
+    for img in soup.find_all('img'):img['loading']='lazy';img['decoding']='async'
+    article=f'''<p class="eyebrow">Multichannel 5G research testbed · Part I</p><h1>{TITLE}</h1><p class="meta"><strong>Pavel Uydanov</strong> · <a href="https://orcid.org/0009-0008-0633-9570">ORCID 0009-0008-0633-9570</a><br>Technical report · Version 1.0 · <time datetime="2026-12-16">December 16, 2026</time></p><div class="actions"><a class="button" href="eight-channel-5g-testbed.pdf">Download PDF</a><a class="button secondary" href="https://doi.org/{DOI}">DOI / Zenodo</a><a class="button secondary" href="CITATION.bib">Cite this report</a></div><p class="notice">The complete web edition of Part I. The PDF is the version of record. Measurements describe the configurations and observation windows reported below.</p><div class="layout"><aside class="toc" aria-label="Article contents"><strong>On this page</strong><ul>{''.join(toc)}</ul></aside><article class="article">{soup}<h2 id="citation">Citation and license</h2><p>Uydanov, P. (2026). <em>{TITLE}</em> (Version 1.0). Zenodo. <a href="https://doi.org/{DOI}">{DOI}</a>.</p><p><a href="CITATION.bib">BibTeX</a> · <a href="citation.json">CSL-JSON</a> · <a href="license.html">License and third-party notice</a> · <a href="article.md">Markdown source</a></p></article></div>'''
+    (ARTICLE/'index.html').write_text(shell(TITLE+' | Pavel Uydanov',DESCRIPTION,URL,article,'../../',True))
+    license_text=(SOURCE/'LICENSE.md').read_text().replace('../../LICENSE','https://github.com/upv/Pavel-s_SDR/blob/main/LICENSE')
+    (ARTICLE/'license.html').write_text(shell('Publication license | Pavel Uydanov','License and third-party illustration notice.',URL+'license.html','<article class="article">'+markdown.markdown(license_text)+'<p><a href="./">Back to the article</a></p></article>','../../'))
+    landing=f'''<p class="eyebrow">Open research notes &amp; technical reports</p><h1>Building and measuring<br>real 5G systems.</h1><p class="lead">A publication series on software-defined radio, multichannel hardware and experiments with OpenAirInterface and commercial user equipment.</p><p class="meta">Pavel Uydanov · Independent researcher</p><section id="publications" aria-labelledby="publications-title"><h2 id="publications-title">Publications</h2><div class="paper-card"><div class="copy"><p class="eyebrow">Part I · December 16, 2026</p><h2><a href="publications/5g-testbed-part-1/">{TITLE}</a></h2><p>Platform architecture, 5G signal processing and channel estimation, followed by transport, live-traffic, conducted phase-calibration and multi-user experiments.</p><div class="actions"><a class="button" href="publications/5g-testbed-part-1/">Read the article</a><a class="button secondary" href="publications/5g-testbed-part-1/eight-channel-5g-testbed.pdf">PDF</a></div><p class="meta">Technical report · Version 1.0 · <a href="https://doi.org/{DOI}">DOI: {DOI}</a></p></div><img src="publications/5g-testbed-part-1/assets/testbed.jpg" alt="The NVIDIA Spark host and eight-channel P151Q radio testbed"></div></section><section><h2>About this series</h2><p class="lead">Part I establishes the hardware and software platform and documents its initial measurements. Later articles will focus on calibration, channel estimation, multi-user reception and real-time signal processing.</p><p>Each report distinguishes measured results from hypotheses and states the configuration, method and limits of its experiments.</p></section>'''
+    (OUT/'index.html').write_text(shell('SDR & 5G research | Pavel Uydanov',DESCRIPTION,BASE,landing,''))
+    (OUT/'404.html').write_text(shell('Page not found | Pavel Uydanov','This page could not be found.',BASE+'404.html','<h1>Page not found</h1><p><a href="'+BASE+'">Return to publications</a></p>',BASE))
+    (OUT/'.nojekyll').write_text('')
+    (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+BASE+'sitemap.xml\n')
+    (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+u+'</loc></url>' for u in [BASE,URL])+'</urlset>\n')
+    print(json.dumps({'html_pages':4,'diagrams':4,'source_bytes':len(source.encode()),'article_url':URL}))
+
+
+if __name__ == '__main__':
+    main()
