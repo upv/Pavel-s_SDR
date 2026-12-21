@@ -30,10 +30,23 @@ def canonical_url(project):
 def load_projects(root):
     return json.loads((root / "site-assets/software.json").read_text(encoding="utf-8"))
 
+def capture_links(project):
+    if project["slug"] != "wirelessnn":
+        return ""
+    return '<a href="https://huggingface.co/spaces/Pavels-SDR-Lab/WirelessNN-PUSCH-Explorer">Open the PUSCH Explorer</a> · <a href="https://huggingface.co/datasets/Pavels-SDR-Lab/WirelessNN-5G-PUSCH-8RX">Download the 8-RX dataset</a>'
+
+def capture_section(project):
+    links = capture_links(project)
+    if not links:
+        return ""
+    return f'<h2>Explore a measured 5G NR uplink</h2><p>Two UEs transmit two layers each on the same resources. Select a receive branch to inspect the shared PUSCH grid, then switch to an individual layer to see the OpenAirInterface channel estimates.</p><p>{links}</p><p>These eight CRC-selected snapshots illustrate the receiver outputs. They cannot establish BLER or ground-truth channel accuracy.</p>'
+
 def software_listing(projects):
     entries = []
     for p in projects:
-        entries.append(f'<li><strong><a href="{relative_url(p)}">{esc(p["shortName"])}</a></strong> — {esc(p["description"])} <a href="{release_url(p)}">Release {esc(p["version"])}</a> · <a href="{doi_url(p)}">DOI: {esc(p["doi"])}</a></li>')
+        links = capture_links(p)
+        extra = f'<br>{links}' if links else ""
+        entries.append(f'<li><strong><a href="{relative_url(p)}">{esc(p["shortName"])}</a></strong> — {esc(p["description"])} <a href="{release_url(p)}">Release {esc(p["version"])}</a> · <a href="{doi_url(p)}">DOI: {esc(p["doi"])}</a>{extra}</li>')
     return '<section id="software" aria-labelledby="software-title"><h2 id="software-title">Research software</h2><p>Versioned, open-source research software with documentation, release snapshots and citation information.</p><ul>' + ''.join(entries) + '</ul><p><a href="' + COLLECTION + '">Browse the laboratory&#39;s full Zenodo collection.</a></p></section>'
 
 def source_code_metadata(p):
@@ -69,7 +82,7 @@ def render_software(p, projects, shell):
 <p class="lead">{esc(p["description"])}</p>
 <p class="meta">Pavel Uydanov · <a href="{ORCID}">ORCID 0009-0008-0633-9570</a> · <time datetime="{p["date"]}">December 16, 2026</time></p>
 <div class="actions"><a class="button" href="{doi_url(p)}">Archived release (DOI)</a><a class="button secondary" href="{release_url(p)}">GitHub release</a><a class="button secondary" href="{repo_url(p)}">Source repository</a></div>
-<h2>Research scope</h2><p>{esc(p["use"])}</p><h2>Features and experiments</h2><ul>{features}</ul>
+{capture_section(p)}<h2>Research scope</h2><p>{esc(p["use"])}</p><h2>Features and experiments</h2><ul>{features}</ul>
 <h2>Reproducibility</h2><p>{esc(p["repro"])}</p><p class="notice">{esc(p["limits"])}</p>
 <h2>Cite this software</h2><p>Uydanov, P. (2026). <em>{esc(p["title"])}</em> (Version {esc(p["version"])}) [Computer software]. Zenodo. <a href="{doi_url(p)}">{esc(p["doi"])}</a>.</p>
 <p><a href="{cff}">Citation metadata (CITATION.cff)</a> · <a href="{p["license"]}">{esc(p["licenseLabel"])} software license</a></p>
