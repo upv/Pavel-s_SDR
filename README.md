@@ -14,27 +14,26 @@
 
 The SDR software DOI is distinct from the technical report DOI above.
 
-Эксперименты с SDR-платами: ADALM-Pluto, ANTSDR E310/E316, USRP B210, KrakenSDR,
-Orange Pi AI Pro (Ascend). Синхронизация по последовательностям Задова–Чу,
-оценка STO/CFO, OFDM, приём 5G NR PUSCH.
+## SDR experiments
 
-| Папка | Что внутри |
+This repository covers synchronization with Zadoff–Chu sequences, OFDM timing and frequency offset estimation, and 5G NR PUSCH reception. The experiments use ADALM-Pluto, ANTSDR E310 and E316, USRP B210, KrakenSDR, and Orange Pi AI Pro (Ascend).
+
+| Directory | Contents |
 |---|---|
 | [`nr_pusch_e316/`](nr_pusch_e316/README.md) | 5G NR PUSCH test transmitter and receiver for ANTSDR E316, based on WirelessNN |
-| [`Code_TT/`](Code_TT) | Задачи по синхронизации: корреляция ZC (`zc_rs.py`), оценка STO и CFO по CP (`zc_part2.py`) |
-| [`tests/`](tests) | Тесты pytest для `Code_TT` |
-| [`archive/`](archive) | Ранние скрипты и ноутбуки (Pluto, E310, Kraken, Ascend, GNU Radio), записи сигналов |
+| [`Code_TT/`](Code_TT) | Zadoff–Chu correlation (`zc_rs.py`) and cyclic prefix-based estimation of symbol timing offset (STO) and carrier frequency offset (CFO) (`zc_part2.py`) |
+| [`tests/`](tests) | pytest tests for `Code_TT` |
+| [`archive/`](archive) | Earlier scripts and notebooks for Pluto, E310, KrakenSDR, Ascend and GNU Radio, plus signal recordings |
 
-## Запуск тестов
+## Running the tests
 
-```
+```sh
 pip install -r Code_TT/requirements.txt
 pytest -v tests
 ```
 
-## Лицензия
+## License
 
-MIT, см. [LICENSE](LICENSE).
+The software is available under the [MIT License](LICENSE).
 
 The report in [publications/5g-testbed-part-1](publications/5g-testbed-part-1/LICENSE.md) has a separate CC BY 4.0 license, with a stated exception for the credited third-party illustration.
-
