@@ -1,63 +1,89 @@
-# nr_pusch_e316 — WirelessNN PUSCH на ANTSDR E316
+# WirelessNN PUSCH on ANTSDR E316
 
-Приёмник (и передатчик для проверки) сигнала 5G NR PUSCH из симулятора
-[WirelessNN](../../WirelessNN) для платы ANTSDR E316 (AD9361, прошивка Pluto v0.39).
-Сигнал — ровно тот, что моделирует WirelessNN: 68 PRB × 30 кГц (816 поднесущих, 24.5 МГц),
-FFT 1024, 30.72 MSps, 14 OFDM-символов, DMRS Type-1 в символах 2 и 11, MCS по
-пресетам WirelessNN (QPSK / 16QAM / 64QAM), LDPC. Оценка канала, эквалайзер и
-декодер — классы WirelessNN (`PuschRx`: `ls_lin`, `ls_soft_window`, `lmmse` …).
+This project provides a 5G NR PUSCH receiver and a test transmitter for the
+ANTSDR E316 (AD9361, Pluto v0.39 firmware). The waveform matches the one modeled
+in [WirelessNN](https://github.com/upv/WirelessNN): 68 PRBs at 30 kHz subcarrier
+spacing (816 subcarriers, 24.48 MHz occupied bandwidth), a 1024-point FFT,
+30.72 MS/s, 14 OFDM symbols, Type 1 DMRS in symbols 2 and 11, and LDPC.
+WirelessNN presets supply the MCS for QPSK, 16-QAM, or 64-QAM. The receiver uses
+WirelessNN's channel estimators, equalizer, and decoder, including the
+`PuschRx` options `ls_lin`, `ls_soft_window`, and `lmmse`.
 
+```text
+Frame at 30.72 MS/s: [slot: 14 × (89 + 1024) = 15,582 samples]
+                   + [guard: 2,466 zero samples]
+                   = 18,048 samples (about 587 µs)
 ```
-кадр (30.72 MSps):  [ слот 14×(89+1024) = 15582 ][ пауза 2466 нулей ]  = 18048 отсчётов (587 мкс)
-```
 
-Пауза даёт приёмнику оценку шума и выравнивает кадр под DMA (кратно 16).
+The guard gives the receiver a noise-only measurement window and aligns the
+frame length to a multiple of 16 samples for DMA.
 
-## Запуск
+## Quick start
 
-Всё выполняется в виртуальном окружении WirelessNN (Sionna 2.x + PyTorch), из корня репозитория:
+Run from the repository root using the WirelessNN virtual environment
+(Sionna 2.x and PyTorch). Adjust `PY` to point to your interpreter.
 
 ```bash
 PY=~/Sources/WirelessNN/.venv/bin/python
-$PY -m pytest nr_pusch_e316/tests            # синтетика: многолучёвость, CFO до ±41 кГц, 2 антенны
-$PY -m nr_pusch_e316.selftest                # плата: цифровой loopback AD9361, без излучения
+$PY -m pytest nr_pusch_e316/tests
+$PY -m nr_pusch_e316.selftest  # AD9361 digital loopback; no RF transmission
 $PY -m nr_pusch_e316.rx_pusch --sim --snr 15 --cfo 4000
-$PY -m nr_pusch_e316.tx_pusch --freq 3.5e9 --atten 30 --seconds 120   # TX1, циклически
-$PY -m nr_pusch_e316.rx_pusch --freq 3.5e9 --gain auto --captures 4    # RX1, 7 кадров на захват
-$PY -m nr_pusch_e316.rx_pusch --file cap.npy --rx-ant 2               # офлайн
+$PY -m nr_pusch_e316.rx_pusch --file cap.npy --rx-ant 2  # Offline
 ```
 
-`--mod/--prb/--seed` у TX и RX должны совпадать: приёмник сам воспроизводит
-транспортный блок по seed и считает BER/BLER, а также EVM по известным данным.
-`--rx-ant 2` принимает RX1+RX2 (2R2T), оценка канала и LMMSE — по обеим антеннам.
+Run an RF test only on an authorized setup. The following test commands use TX1
+for cyclic transmission and RX1 for four captures (seven frames per capture):
 
-## Как устроен приёмник (`receiver.py`, `sync.py`)
+```bash
+$PY -m nr_pusch_e316.tx_pusch --freq 3.5e9 --atten 30 --seconds 120
+$PY -m nr_pusch_e316.rx_pusch --freq 3.5e9 --gain auto --captures 4
+```
 
-1. **Поиск кадра** — корреляция захвата с временны́м DMRS-символом (4 частичные
-   корреляции по 256 отсчётов, сумма модулей — устойчиво к CFO до ±60 кГц),
-   нормировка на локальную энергию.
-2. **Снятие ±512-неоднозначности** (DMRS Type-1 — гребёнка 2, символ периодичен) и
-   **дробный CFO** — CP-метрика по всем 14 символам слота.
-3. **Целый CFO** (кратный 30 кГц) — из набега фазы между частичными корреляциями.
-4. **Шум** — мощность в паузе после слота; **SNR** — ⟨|ĥ|²⟩/N0.
-5. OFDM-демодуляция Sionna (`OFDMDemodulator`, окно сдвинуто в CP на `--ta` отсчётов,
-   линейная фаза компенсируется через `l_min`).
-6. WirelessNN: оценка канала по DMRS → LMMSE → демаппер → LDPC → биты.
+Set the same `--mod`, `--prb`, and `--seed` on both sides. The receiver
+reconstructs the known transport block from the seed and uses it to measure
+BER, BLER, and EVM. `--rx-ant 2` selects RX1 and RX2 (2R2T); channel
+estimation and LMMSE processing use both receive paths.
 
-## Железо (`sdr.py`)
+## Receiver pipeline
 
-libiio 0.26 (Homebrew, arm64) через чистые python-биндинги `iio.py`
-(`$PYLIBIIO_PY` или `~/.local/lib/python3*/site-packages/iio.py`). Особенности E316:
-после перестройки первые ~4 буфера RX устаревшие (libiio держит 4 блока) — `capture()`
-их сбрасывает; LO может быть в `powerdown` после SoapySDR — снимается; буфер нужно
-уничтожать до контекста. Для `fs=30.72 MSps` в режиме 2R2T это верхний предел AD9361.
-По USB (NCM, 100 Мбит) поток непрерывно не идёт — приём пакетный, по буферам
-(2¹⁷ отсчётов = 7 кадров за захват).
+1. **Frame detection:** correlate the capture with the time-domain DMRS symbol.
+   The detector sums the magnitudes of four 256-sample partial correlations and
+   normalizes by local energy. The design tolerates CFO up to ±60 kHz.
+2. **Timing ambiguity and fractional CFO:** use the cyclic-prefix metric across
+   all 14 slot symbols to resolve the ±512-sample ambiguity from the Type 1 DMRS
+   comb and estimate fractional CFO.
+3. **Integer CFO:** infer the offset in 30 kHz steps from the phase drift across
+   the partial correlations.
+4. **Noise and SNR:** estimate noise power in the guard interval after the slot.
+   The SNR estimate is ⟨|ĥ|²⟩/N₀.
+5. **OFDM demodulation:** Sionna's `OFDMDemodulator` places the FFT window
+   `--ta` samples into the cyclic prefix and compensates the resulting linear
+   phase through `l_min`.
+6. **WirelessNN processing:** DMRS-based channel estimation, LMMSE
+   equalization, soft demapping, and LDPC decoding.
 
-## Результаты
+See [receiver.py](receiver.py) and [sync.py](sync.py).
 
-* Синтетика (`tests/`): QPSK 68 PRB, 4-лучевой канал, CFO 0 / 3 кГц / −41 кГц при
-  25 / 20 / 15 дБ — 0 битовых ошибок, тайминг точный, оценка CFO в пределах 300 Гц.
-* Плата, цифровой loopback (2026-10-14): 7 слотов в захвате, 0 ошибок, EVM −52 дБ,
-  период кадра ровно 18048 отсчётов.
-* Эфирный тест TX1→RX1 требует запуска `tx_pusch` (см. выше).
+## Hardware notes
+
+[sdr.py](sdr.py) uses libiio 0.26 (Homebrew on arm64) through the Python
+`iio.py` bindings. Set `PYLIBIIO_PY` to the bindings file if needed; the
+documented fallback location is `~/.local/lib/python3*/site-packages/iio.py`.
+
+After a retune, `capture()` discards the first four RX buffers, which can hold
+stale samples. The LO may remain in powerdown after using SoapySDR; the code
+clears that state. Destroy the buffer before destroying the context.
+30.72 MS/s is the AD9361's upper sample-rate limit in 2R2T mode. The USB NCM
+link (100 Mbit/s) cannot sustain continuous capture at this rate. The receiver
+uses bursts of 2¹⁷ samples, enough for seven complete frames per capture.
+
+## Reported results
+
+- **Synthetic regression tests:** QPSK, 68 PRBs, a four-path channel, and CFO
+  of 0, +3, and −41 kHz at 25, 20, and 15 dB SNR, respectively. No bit errors,
+  exact timing, and CFO estimation error within 300 Hz.
+- **AD9361 digital loopback, 14 October 2026:** seven slots in one capture,
+  no bit errors, −52 dB EVM, and an 18,048-sample frame period.
+- **Over the air:** the TX1-to-RX1 commands above are a test procedure, not a
+  reported OTA result. The digital loopback result does not validate an
+  over-the-air link.
