@@ -76,6 +76,33 @@ def diagram(source, number):
     return '<div class="diagram">'+''.join(parts)+'</svg></div>'
 
 
+# English web summary. The archived Markdown and PDF remain version 1.0.
+WEB_ABSTRACT = """We built an eight-channel 5G testbed with a PuZhi P151Q, NVIDIA DGX Spark, OpenAirInterface and commercial UEs. At 30.72 MS/s per channel, we recorded no transport errors during a 30-minute TX/RX test. A separate four-path conducted downlink reached 192 Mbit/s UDP with UE-reported rank 4. Conducted calibration yielded 0.038–0.214° RMS residual relative TX phase error over a held-out 20-second capture. We also demonstrated over-the-air traffic and captured four overlapping uplink streams from two UEs across eight receive branches."""
+REPORT_STYLE = """@media screen {
+header{padding-block:.55rem;gap:.35rem}
+.wrap{padding-top:1.15rem}
+.report-intro{max-width:64rem}
+.report-intro h1{font-size:clamp(1.35rem,3vw,2.45rem);margin:0 0 .55rem;text-wrap:balance}
+.report-intro .meta{line-height:1.45;margin:0}
+.report-intro h2{font-size:1.15rem;margin:1rem 0 .3rem;color:var(--accent)}
+.report-intro p{line-height:1.5;margin:0;max-width:92ch}
+@media(max-width:600px){
+header{padding:.45rem 1rem}
+header .meta{display:none}
+.wrap{padding-top:.8rem}
+.report-intro .meta{font-size:.85rem}
+.report-intro h2{margin-top:.6rem}
+.report-intro p{line-height:1.38}
+}
+}"""
+REPORT_REFERENCES = """<h2 id="references">References</h2>
+<ol>
+<li>M. Rouili et al., “<a href="https://niloysh.github.io/papers/conferences/2024-noms-ran-testbed.pdf">Evaluating Open-Source 5G SA Testbeds: Unveiling Performance Disparities in RAN Scenarios</a>,” <em>IEEE/IFIP NOMS</em>, 2024.</li>
+<li>S. Cammerer et al., “<a href="https://arxiv.org/abs/2505.15848">Sionna Research Kit: A GPU-Accelerated Research Platform for AI-RAN</a>,” arXiv:2505.15848, 2025.</li>
+<li>V. Popa et al., “<a href="https://doi.org/10.3390/s26175355">Over-the-Air Performance Evaluation of an Open-Source Private 5G SA Network for B5G Experimentation</a>,” <em>Sensors</em>, vol. 26, no. 17, art. 5355, 2026. doi:10.3390/s26175355.</li>
+<li>G. Cisek and T. P. Zielinski, “<a href="https://arxiv.org/abs/1908.04376">Prototyping Software Transceiver for the 5G New Radio Physical Uplink Shared Channel</a>,” arXiv:1908.04376, 2019.</li>
+</ol>"""
+
 def shell(title, description, canonical, body, prefix, scholarly=False, structured=None):
     extra=''
     if canonical == BASE:
@@ -84,9 +111,10 @@ def shell(title, description, canonical, body, prefix, scholarly=False, structur
             if value:
                 extra += f'\n<meta name="{name}" content="{html.escape(value, quote=True)}">'
     if scholarly:
-        fields={'citation_title':TITLE,'citation_author':'Uydanov, Pavel','citation_publication_date':'2026/12/16','citation_pdf_url':URL+'eight-channel-5g-testbed.pdf','citation_doi':DOI,'citation_language':'en','DC.identifier':'doi:'+DOI,'DC.creator':'Pavel Uydanov','DC.type':'Text','DC.language':'en'}
+        fields={'citation_title':TITLE,'citation_author':'Uydanov, Pavel','citation_publication_date':'2026/12/16','citation_pdf_url':URL+'eight-channel-5g-testbed.pdf','citation_doi':DOI,'citation_language':'en','citation_technical_report_institution':"Pavel's SDR Lab",'DC.publisher':'Zenodo','DC.identifier':'doi:'+DOI,'DC.creator':'Pavel Uydanov','DC.type':'Text','DC.language':'en'}
         extra='\n'.join(f'<meta name="{k}" content="{html.escape(v,quote=True)}">' for k,v in fields.items())
-        data={'@context':'https://schema.org','@type':'ScholarlyArticle','headline':TITLE,'description':DESCRIPTION,'author':{'@type':'Person','name':'Pavel Uydanov','identifier':'https://orcid.org/0009-0008-0633-9570'},'datePublished':'2026-12-16','version':'1.0','inLanguage':'en','url':URL,'identifier':'https://doi.org/'+DOI,'license':'https://creativecommons.org/licenses/by/4.0/','encoding':{'@type':'MediaObject','contentUrl':URL+'eight-channel-5g-testbed.pdf','encodingFormat':'application/pdf'},'isPartOf':{'@type':'CreativeWorkSeries','name':'Multichannel 5G Research Testbed'}}
+        extra += '\n<style>' + REPORT_STYLE + '</style>'
+        data={'@context':'https://schema.org','@type':'ScholarlyArticle','headline':TITLE,'description':DESCRIPTION,'abstract':WEB_ABSTRACT,'publisher':{'@type':'Organization','name':'Zenodo'},'author':{'@type':'Person','name':'Pavel Uydanov','identifier':'https://orcid.org/0009-0008-0633-9570'},'datePublished':'2026-12-16','version':'1.0','inLanguage':'en','url':URL,'identifier':'https://doi.org/'+DOI,'license':'https://creativecommons.org/licenses/by/4.0/','encoding':{'@type':'MediaObject','contentUrl':URL+'eight-channel-5g-testbed.pdf','encodingFormat':'application/pdf'},'isPartOf':{'@type':'CreativeWorkSeries','name':'Multichannel 5G Research Testbed'}}
         extra+='\n<script type="application/ld+json">'+json.dumps(data).replace('<','\\u003c')+'</script>'
 
     if structured:
@@ -112,20 +140,24 @@ def main():
         (ARTICLE/'assets').mkdir(exist_ok=True)
         shutil.copyfile(SOURCE/'assets'/image,ARTICLE/'assets'/image)
     source=(SOURCE/'article.md').read_text()
-    abstract=re.search(r'## Abstract\n\n(.*?)\n\n',source,re.S).group(1)
-    body=source[source.index('## Abstract'):]
+    body=source[source.index('## Motivation'):]
     counter=iter(range(1,5))
     body=re.sub(r'```mermaid\n(.*?)```',lambda m:diagram(m.group(1),next(counter)),body,flags=re.S)
     body=re.sub(r'```math\n.*?```','<div class="equation" role="math" aria-label="y equals H x plus n"><b>y</b> = <b>H</b><b>x</b> + <b>n</b></div>',body,flags=re.S)
     converter=markdown.Markdown(extensions=['tables','fenced_code','toc','sane_lists'])
     rendered=converter.convert(body)
     soup=BeautifulSoup(rendered,'html.parser')
-    toc=[]
+    soup.find(id='references-and-further-reading').string = 'Annotated reading guide'
+    toc=['<li><a href="#abstract">Abstract</a></li>']
     for heading in soup.find_all('h2'): toc.append(f'<li><a href="#{heading["id"]}">{heading.get_text()}</a></li>')
+    toc.append('<li><a href="#references">References</a></li>')
     for table in soup.find_all('table'):
         wrapper=soup.new_tag('div',attrs={'class':'table-scroll','tabindex':'0','role':'region','aria-label':'Scrollable data table'});table.wrap(wrapper)
     for img in soup.find_all('img'):img['loading']='lazy';img['decoding']='async'
-    article=f'''<p class="eyebrow">Multichannel 5G research testbed · Part I</p><h1>{TITLE}</h1><p class="meta"><strong>Pavel Uydanov</strong> · <a href="https://orcid.org/0009-0008-0633-9570">ORCID 0009-0008-0633-9570</a><br>Technical report · Version 1.0 · <time datetime="2026-12-16">December 16, 2026</time></p><div class="actions"><a class="button" href="eight-channel-5g-testbed.pdf">Download PDF</a><a class="button secondary" href="https://doi.org/{DOI}">DOI / Zenodo</a><a class="button secondary" href="CITATION.bib">Cite this report</a></div><p class="notice">The complete web edition of Part I. The PDF is the version of record. Measurements describe the configurations and observation windows reported below.</p><div class="layout"><aside class="toc" aria-label="Article contents"><strong>On this page</strong><ul>{''.join(toc)}</ul></aside><article class="article">{soup}<h2 id="citation">Citation and license</h2><p>Uydanov, P. (2026). <em>{TITLE}</em> (Version 1.0). Zenodo. <a href="https://doi.org/{DOI}">{DOI}</a>.</p><p><a href="CITATION.bib">BibTeX</a> · <a href="citation.json">CSL-JSON</a> · <a href="license.html">License and third-party notice</a> · <a href="article.md">Markdown source</a></p></article></div>'''
+    article=f'''<section class="report-intro"><h1>{TITLE}</h1>
+<p class="meta"><strong>Pavel Uydanov</strong> · Pavel's SDR Lab · <a href="https://orcid.org/0009-0008-0633-9570">ORCID</a><br>Technical report · Part I · Version 1.0 · <time datetime="2026-12-16">December 16, 2026</time></p>
+<h2 id="abstract">Abstract</h2>
+<p>{html.escape(WEB_ABSTRACT)}</p></section><div class="actions"><a class="button" href="eight-channel-5g-testbed.pdf">Download PDF</a><a class="button secondary" href="https://doi.org/{DOI}">DOI / Zenodo</a><a class="button secondary" href="CITATION.bib">Cite this report</a></div><p class="notice">The complete web edition of Part I. The PDF is the version of record. Measurements describe the configurations and observation windows reported below.</p><div class="layout"><aside class="toc" aria-label="Article contents"><strong>On this page</strong><ul>{''.join(toc)}</ul></aside><article class="article">{soup}<h2 id="citation">Citation and license</h2><p>Uydanov, P. (2026). <em>{TITLE}</em> (Version 1.0). Zenodo. <a href="https://doi.org/{DOI}">{DOI}</a>.</p><p><a href="CITATION.bib">BibTeX</a> · <a href="citation.json">CSL-JSON</a> · <a href="license.html">License and third-party notice</a> · <a href="article.md">Markdown source</a></p>{REPORT_REFERENCES}</article></div>'''
     (ARTICLE/'index.html').write_text(shell(TITLE+' | Pavel Uydanov',DESCRIPTION,URL,article,'../../',True))
     license_text=(SOURCE/'LICENSE.md').read_text().replace('../../LICENSE','https://github.com/upv/Pavel-s_SDR/blob/main/LICENSE')
     (ARTICLE/'license.html').write_text(shell('Publication license | Pavel Uydanov','License and third-party illustration notice.',URL+'license.html','<article class="article">'+markdown.markdown(license_text)+'<p><a href="./">Back to the article</a></p></article>','../../'))
