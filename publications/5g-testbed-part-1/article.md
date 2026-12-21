@@ -1,17 +1,17 @@
 # An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation
 
 **Pavel Uydanov** · [ORCID 0009-0008-0633-9570](https://orcid.org/0009-0008-0633-9570)  
-Version 1.0 · December 16, 2026 · [DOI: 10.5281/zenodo.25275614](https://doi.org/10.5281/zenodo.25275614)
+Pavel’s SDR Lab · Technical report PSDR-TR-2026-001 · December 16, 2026 · [DOI: 10.5281/zenodo.25275614](https://doi.org/10.5281/zenodo.25275614)
 
-[Publication overview](README.md) · [Published PDF](eight-channel-5g-testbed.pdf) · [Zenodo record](https://zenodo.org/records/25275614)
+[Publication overview](README.md) · [Report PDF](psdr-tr-2026-001.pdf) · [Zenodo record](https://zenodo.org/records/25275614)
 
-This browser-readable edition mirrors the published report. Interactive figures are represented by static figures and Mermaid diagrams. The PDF is the version of record.
+Editorial update, December 21, 2026. The [original PDF](eight-channel-5g-testbed.pdf) remains the Zenodo version of record (1.0). The measurements are unchanged.
 
 *Part I of a series on building and using a multichannel 5G research testbed.*
 
 ## Abstract
 
-This first article in a series introduces an eight-channel 5G SDR testbed combining a PuZhi P151Q radio, NVIDIA Spark, OpenAirInterface and commercial user equipment. The experimental validation includes 30 minutes of eight-channel TX/RX transport at 30.72 MS/s per channel without recorded transport errors, a four-path conducted downlink reaching 192 Mbit/s UDP with UE-reported RI 4, and live over-the-air traffic. A separate conducted calibration experiment achieved 0.038–0.214° residual relative TX phase RMS in a held-out 20 s capture. Two-UE acquisitions extend the platform to overlapping four-stream uplinks across eight receive branches. It establishes the platform, explains the roles of OpenAirInterface and channel estimation, and reports initial experiments with their configurations and limitations. The resulting baseline supports later, focused studies of calibration, multi-user reception and real-time signal processing.
+We built an eight-channel 5G testbed with a PuZhi P151Q radio, an NVIDIA DGX Spark, OpenAirInterface and commercial user equipment (UE). We evaluated sample transport, downlink throughput, transmit phase calibration and multi-user reception in separate experiments. A 30-minute test at 30.72 MS/s per channel recorded no transport errors across eight transmit and eight receive channels. A four-path conducted downlink reached 192 Mbit/s over UDP with a UE-reported rank indicator of 4. After calibration, the seven transmit paths relative to TX0 showed RMS phase errors of 0.038–0.214° over a held-out 20-second capture in the same RF session. We also demonstrated over-the-air traffic and recorded four overlapping uplink streams from two UEs across eight receive branches. These measurements establish a baseline for receiver studies. The conducted calibration results do not establish over-the-air array gain.
 
 ## Motivation
 
@@ -33,11 +33,11 @@ flowchart LR
 
 The contribution of this first article is a documented platform baseline: an eight-channel P151Q integrated with UHD, OpenAirInterface and commercial UEs, together with initial measurements of sample transport, end-to-end traffic, conducted phase calibration and overlapping four-stream uplink acquisition. The configurations, measurement definitions and observed limitations establish the scope of each result. Specialized algorithm comparisons and broader calibration studies are subjects for subsequent articles.
 
-[Rouili et al.](https://niloysh.github.io/papers/conferences/2024-noms-ran-testbed.pdf) compare physical SDR, RFsimulator and UERANSIM deployments using throughput, latency, resource utilization and other metrics. Their study motivates distinguishing a working physical radio link from simulated connectivity. Here, the emphasis is on eight-channel hardware integration and explicitly separating transport counters, radio decoding counters and application measurements.
+[Rouili et al.](https://niloysh.github.io/papers/conferences/2024-noms-ran-testbed.pdf) [1] compare physical SDR, RFsimulator and UERANSIM deployments using throughput, latency, resource utilization and other metrics. Their study motivates distinguishing a working physical radio link from simulated connectivity. Here, the emphasis is on eight-channel hardware integration and explicitly separating transport counters, radio decoding counters and application measurements.
 
-[Cammerer et al., Sionna Research Kit](https://arxiv.org/abs/2505.15848), demonstrate an OAI-based, GPU-accelerated platform with a real-time neural receiver and commercial UE. That work provides an example of algorithm deployment and evaluation. The present report establishes acquisition and calibration capabilities that can support such studies; it does not yet demonstrate a live neural-receiver gain.
+[Cammerer et al.](https://arxiv.org/abs/2505.15848) [2] demonstrate an OAI-based, GPU-accelerated platform with a real-time neural receiver and commercial UE. That work provides an example of algorithm deployment and evaluation. The present report establishes acquisition and calibration capabilities that can support such studies; it does not yet demonstrate a live neural-receiver gain.
 
-[Popa et al.](https://doi.org/10.3390/s26175355) evaluate an open-source private 5G SA network using srsRAN, Open5GS and commercial equipment in a controlled OTA environment. Their configuration and radio-performance reporting provide a useful methodological reference. The present conducted phase measurements address a different question: relative alignment of eight transmit paths during one RF session.
+[Popa et al.](https://doi.org/10.3390/s26175355) [3] evaluate an open-source private 5G SA network using srsRAN, Open5GS and commercial equipment in a controlled OTA environment. Their configuration and radio-performance reporting provide a useful methodological reference. The present conducted phase measurements address a different question: relative alignment of eight transmit paths during one RF session.
 
 These works provide context for different uses of experimental platforms. Throughput values are not directly ranked: bandwidth, TDD allocation, spatial layers, UE capabilities, propagation conditions and software versions differ. The present article brings together the platform architecture and its demonstrated operating points; the held-out relative phase result is one of those measurements, reported with its estimator, observation window and limitations.
 
@@ -188,9 +188,9 @@ On the downlink, the OAI gNB generates the radio waveform on Spark. The P151Q in
 
 ### How 5G turns samples into data
 
-The radio transports I/Q samples, but those samples are not yet packets. For a typical 5G NR shared-data transmission, the transmitter adds error-correction redundancy using LDPC coding, maps coded bits to modulation symbols, and distributes them across spatial layers and a time–frequency resource grid. Known reference symbols are inserted alongside the data. OFDM modulation uses an inverse FFT and adds a cyclic prefix to produce the time-domain waveform sent to the radio. Some uplink configurations additionally use DFT spreading.
+The radio transports I/Q samples, but those samples are not yet packets. For a typical 5G NR shared-data transmission, the transmitter adds error-correction redundancy using LDPC coding, maps coded bits to modulation symbols, and distributes them across spatial layers and a time–frequency resource grid [4, 5]. Known reference symbols are inserted alongside the data. OFDM modulation uses an inverse FFT and adds a cyclic prefix to produce the time-domain waveform sent to the radio. Some uplink configurations additionally use DFT spreading.
 
-At the receiver, timing and frequency synchronization align the waveform. Removing the cyclic prefix and applying an FFT recovers the subcarriers. The receiver then estimates the channel, equalizes the received symbols, and converts them into soft bit decisions: likelihoods rather than immediate yes/no choices. LDPC decoding uses those likelihoods to recover the data; a CRC checks the decoded block, and HARQ supports retransmission when needed. On the uplink, these receiver operations run at the base station; on the downlink, they run in the UE. See the [5G NR PUSCH transceiver tutorial](https://arxiv.org/html/1908.04376v1).
+At the receiver, timing and frequency synchronization align the waveform. Removing the cyclic prefix and applying an FFT recovers the subcarriers. The receiver then estimates the channel, equalizes the received symbols, and converts them into soft bit decisions: likelihoods rather than immediate yes/no choices. LDPC decoding uses those likelihoods to recover the data; a CRC checks the decoded block, and HARQ supports retransmission when needed. On the uplink, these receiver operations run at the base station; on the downlink, they run in the UE. See the [5G NR PUSCH transceiver tutorial](https://arxiv.org/abs/1908.04376) [6].
 
 ```mermaid
 flowchart TD
@@ -316,15 +316,16 @@ The experiments demonstrate eight-channel sample transport, commercial-UE data d
 
 This first article establishes the system context and initial experimental baseline. Follow-up articles can examine three focused questions: how phase calibration behaves across time, frequency and RF restarts; how channel estimators and multi-user receivers compare on matched recordings; and how implementation choices affect real-time operation and reliability. A frozen reproducible release and repeated measurements under matched conditions will strengthen those studies.
 
-## References and further reading
+## References
 
-### Related experimental platforms
+1. M. Rouili et al., “[Evaluating Open-Source 5G SA Testbeds: Unveiling Performance Disparities in RAN Scenarios](https://niloysh.github.io/papers/conferences/2024-noms-ran-testbed.pdf),” *IEEE/IFIP NOMS*, 2024.
+2. S. Cammerer et al., “[Sionna Research Kit: A GPU-Accelerated Research Platform for AI-RAN](https://arxiv.org/abs/2505.15848),” arXiv:2505.15848, 2025.
+3. V. Popa et al., “[Over-the-Air Performance Evaluation of an Open-Source Private 5G SA Network for B5G Experimentation](https://doi.org/10.3390/s26175355),” *Sensors*, vol. 26, no. 17, art. 5355, 2026. DOI: 10.3390/s26175355.
+4. 3GPP, “[NR; Physical channels and modulation](https://www.etsi.org/deliver/etsi_ts/138200_138299/138211/17.09.00_60/ts_138211v170900p.pdf),” TS 38.211, version 17.9.0, Release 17.
+5. 3GPP, “[NR; Physical layer procedures for data](https://www.etsi.org/deliver/etsi_ts/138200_138299/138214/17.12.00_60/ts_138214v171200p.pdf),” TS 38.214, version 17.12.0, Release 17.
+6. G. Cisek and T. P. Zielinski, “[Prototyping Software Transceiver for the 5G New Radio Physical Uplink Shared Channel](https://arxiv.org/abs/1908.04376),” arXiv:1908.04376, 2019.
 
-- [Rouili et al.: Evaluating Open-Source 5G SA Testbeds: Unveiling Performance Disparities in RAN Scenarios](https://niloysh.github.io/papers/conferences/2024-noms-ran-testbed.pdf) — physical, simulated and emulated RAN comparison.
-
-- [Cammerer et al.: Sionna Research Kit: A GPU-Accelerated Research Platform for AI-RAN (2025)](https://arxiv.org/abs/2505.15848) — OAI integration and real-time neural-receiver demonstration.
-
-- [Popa et al.: Over-the-Air Performance Evaluation of an Open-Source Private 5G SA Network for B5G Experimentation (2026)](https://doi.org/10.3390/s26175355) — controlled OTA evaluation of a private 5G SA network.
+## Technical documentation and further reading
 
 ### SDR fundamentals and testbed hardware
 
@@ -359,14 +360,6 @@ This first article establishes the system context and initial experimental basel
 - [Sionna Research Kit](https://nvlabs.github.io/sionna/rk/index.html) — real-time 5G experiments, platform setup and signal-processing tutorials.
 
 - [Sionna RK: Quectel Modem Setup](https://nvlabs.github.io/sionna/rk/setup/quectel.html) and [srsRAN: COTS UEs](https://docs.srsran.com/projects/project/en/latest/knowledge_base/source/cots_ues/source/index.html) — practical background on connecting commercial modems to research networks.
-
-### 5G waveforms, coding and physical-layer processing
-
-- [3GPP TS 38.211, Release 17, v17.9.0](https://www.etsi.org/deliver/etsi_ts/138200_138299/138211/17.09.00_60/ts_138211v170900p.pdf) — physical channels, modulation, OFDM and reference-signal definitions.
-
-- [3GPP TS 38.214, Release 17, v17.12.0](https://www.etsi.org/deliver/etsi_ts/138200_138299/138214/17.12.00_60/ts_138214v171200p.pdf) — physical-layer data procedures, modulation and coding selection, layers and channel-state reporting.
-
-- [Cisek and Zieliński: Prototyping Software Transceiver for the 5G NR PUSCH](https://arxiv.org/abs/1908.04376) — a tutorial covering synchronization, LDPC coding, channel estimation, equalization and soft demodulation.
 
 ### Channel estimation, DM-RS and MIMO detection
 

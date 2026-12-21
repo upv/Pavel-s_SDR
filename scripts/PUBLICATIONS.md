@@ -2,7 +2,9 @@
 
 The public site is served from `main:/docs` by GitHub Pages at https://upv.github.io/Pavel-s_SDR/.
 
-The reviewed report in `publications/5g-testbed-part-1/article.md` is the content source. The existing PDF remains the version of record and must retain its published SHA-256. Do not copy private experiment results, journals, credentials or workspace directories into the site.
+The reviewed report in `publications/5g-testbed-part-1/article.md` is the content source. The original eight-channel-5g-testbed.pdf remains the version of record and must retain its published SHA-256. Do not copy private experiment results, journals, credentials or workspace directories into the site.
+
+The revised PDF psdr-tr-2026-001.pdf is an editorial update dated 21 December 2026. Its report number is PSDR-TR-2026-001. Keep its abstract and numbered references aligned with article.md and refresh SHA256SUMS whenever publication files change. The HTML builder copies both reviewed PDFs without modifying them.
 
 To rebuild after a reviewed content or presentation change:
 

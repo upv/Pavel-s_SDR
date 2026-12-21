@@ -19,9 +19,12 @@
       ]
     },
     "version": "1.0",
-    "publisher": "Zenodo",
+    "publisher": "Pavel's SDR Lab",
     "DOI": "10.5281/zenodo.25275614",
     "URL": "https://doi.org/10.5281/zenodo.25275614",
-    "note": "Part I of a series on building and using a multichannel 5G research testbed."
+    "note": "Part I of a series on building and using a multichannel 5G research testbed.",
+    "number": "PSDR-TR-2026-001",
+    "genre": "Technical report",
+    "archive": "Zenodo"
   }
 ]

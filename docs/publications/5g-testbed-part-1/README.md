@@ -3,11 +3,13 @@
 *Part I of a series on building and using a multichannel 5G research testbed.*
 
 **Pavel Uydanov** · [ORCID 0009-0008-0633-9570](https://orcid.org/0009-0008-0633-9570)  
-Version 1.0 · December 16, 2026 · Technical report
+Version 1.0 · December 16, 2026 · Technical report PSDR-TR-2026-001
 
-**[Read the article](article.md)** · **[Download the PDF](eight-channel-5g-testbed.pdf)** · **[Zenodo / DOI](https://doi.org/10.5281/zenodo.25275614)**
+**[Read the article](article.md)** · **[Download the revised PDF](psdr-tr-2026-001.pdf)** · **[Zenodo / DOI](https://doi.org/10.5281/zenodo.25275614)**
 
 This report introduces an eight-channel 5G SDR testbed built with a PuZhi P151Q radio, NVIDIA Spark, OpenAirInterface and commercial UEs. It explains the signal-processing chain and the role of channel estimation, then presents transport, live-traffic, phase-calibration and multi-user experiments with their configurations and limitations.
+
+Editorial update, December 21, 2026. The report number, abstract and references have been revised. The original measurements and archived PDF are unchanged.
 
 ## Reported results
 
@@ -33,17 +35,19 @@ This publication contains the report and its figures. Raw I/Q captures, primary 
 
 ## Citation
 
-Uydanov, P. (2026). *An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation* (Version 1.0). Zenodo. https://doi.org/10.5281/zenodo.25275614
+Uydanov, P. (2026). *An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation* (Technical report PSDR-TR-2026-001). Pavel’s SDR Lab. Zenodo, version 1.0. https://doi.org/10.5281/zenodo.25275614
 
 ```bibtex
-@misc{uydanov2026eightchannel,
+@techreport{uydanov2026eightchannel,
   author = {Uydanov, Pavel},
   title = {{An Eight-Channel 5G SDR Testbed with Commercial UEs: Architecture and Experimental Validation}},
   year = {2026},
-  publisher = {Zenodo},
+  institution = {Pavel's SDR Lab},
+  number = {PSDR-TR-2026-001},
+  month = dec,
   doi = {10.5281/zenodo.25275614},
   url = {https://doi.org/10.5281/zenodo.25275614},
-  note = {Technical report, version 1.0; Part I of a series}
+  note = {Part I. Version 1.0 archived on Zenodo}
 }
 ```
 

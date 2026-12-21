@@ -76,8 +76,9 @@ def diagram(source, number):
     return '<div class="diagram">'+''.join(parts)+'</svg></div>'
 
 
-# English web summary. The archived Markdown and PDF remain version 1.0.
-WEB_ABSTRACT = """We built an eight-channel 5G testbed with a PuZhi P151Q, NVIDIA DGX Spark, OpenAirInterface and commercial UEs. At 30.72 MS/s per channel, we recorded no transport errors during a 30-minute TX/RX test. A separate four-path conducted downlink reached 192 Mbit/s UDP with UE-reported rank 4. Conducted calibration yielded 0.038–0.214° RMS residual relative TX phase error over a held-out 20-second capture. We also demonstrated over-the-air traffic and captured four overlapping uplink streams from two UEs across eight receive branches."""
+REPORT_NUMBER = 'PSDR-TR-2026-001'
+REPORT_PDF = 'psdr-tr-2026-001.pdf'
+WEB_ABSTRACT = (SOURCE/'article.md').read_text().split('## Abstract\n',1)[1].split('\n## Motivation',1)[0].strip()
 REPORT_STYLE = """@media screen {
 header{padding-block:.55rem;gap:.35rem}
 .wrap{padding-top:1.15rem}
@@ -95,14 +96,6 @@ header .meta{display:none}
 .report-intro p{line-height:1.38}
 }
 }"""
-REPORT_REFERENCES = """<h2 id="references">References</h2>
-<ol>
-<li>M. Rouili et al., “<a href="https://niloysh.github.io/papers/conferences/2024-noms-ran-testbed.pdf">Evaluating Open-Source 5G SA Testbeds: Unveiling Performance Disparities in RAN Scenarios</a>,” <em>IEEE/IFIP NOMS</em>, 2024.</li>
-<li>S. Cammerer et al., “<a href="https://arxiv.org/abs/2505.15848">Sionna Research Kit: A GPU-Accelerated Research Platform for AI-RAN</a>,” arXiv:2505.15848, 2025.</li>
-<li>V. Popa et al., “<a href="https://doi.org/10.3390/s26175355">Over-the-Air Performance Evaluation of an Open-Source Private 5G SA Network for B5G Experimentation</a>,” <em>Sensors</em>, vol. 26, no. 17, art. 5355, 2026. doi:10.3390/s26175355.</li>
-<li>G. Cisek and T. P. Zielinski, “<a href="https://arxiv.org/abs/1908.04376">Prototyping Software Transceiver for the 5G New Radio Physical Uplink Shared Channel</a>,” arXiv:1908.04376, 2019.</li>
-</ol>"""
-
 def shell(title, description, canonical, body, prefix, scholarly=False, structured=None):
     extra=''
     if canonical == BASE:
@@ -111,10 +104,10 @@ def shell(title, description, canonical, body, prefix, scholarly=False, structur
             if value:
                 extra += f'\n<meta name="{name}" content="{html.escape(value, quote=True)}">'
     if scholarly:
-        fields={'citation_title':TITLE,'citation_author':'Uydanov, Pavel','citation_publication_date':'2026/12/16','citation_pdf_url':URL+'eight-channel-5g-testbed.pdf','citation_doi':DOI,'citation_language':'en','citation_technical_report_institution':"Pavel's SDR Lab",'DC.publisher':'Zenodo','DC.identifier':'doi:'+DOI,'DC.creator':'Pavel Uydanov','DC.type':'Text','DC.language':'en'}
+        fields={'citation_title':TITLE,'citation_author':'Uydanov, Pavel','citation_publication_date':'2026/12/16','citation_pdf_url':URL+REPORT_PDF,'citation_technical_report_number':REPORT_NUMBER,'citation_doi':DOI,'citation_language':'en','citation_technical_report_institution':"Pavel's SDR Lab",'DC.publisher':"Pavel's SDR Lab",'DC.identifier':'doi:'+DOI,'DC.creator':'Pavel Uydanov','DC.type':'Text','DC.language':'en'}
         extra='\n'.join(f'<meta name="{k}" content="{html.escape(v,quote=True)}">' for k,v in fields.items())
         extra += '\n<style>' + REPORT_STYLE + '</style>'
-        data={'@context':'https://schema.org','@type':'ScholarlyArticle','headline':TITLE,'description':DESCRIPTION,'abstract':WEB_ABSTRACT,'publisher':{'@type':'Organization','name':'Zenodo'},'author':{'@type':'Person','name':'Pavel Uydanov','identifier':'https://orcid.org/0009-0008-0633-9570'},'datePublished':'2026-12-16','version':'1.0','inLanguage':'en','url':URL,'identifier':'https://doi.org/'+DOI,'license':'https://creativecommons.org/licenses/by/4.0/','encoding':{'@type':'MediaObject','contentUrl':URL+'eight-channel-5g-testbed.pdf','encodingFormat':'application/pdf'},'isPartOf':{'@type':'CreativeWorkSeries','name':'Multichannel 5G Research Testbed'}}
+        data={'@context':'https://schema.org','@type':['ScholarlyArticle','Report'],'reportNumber':REPORT_NUMBER,'dateModified':'2026-12-21','headline':TITLE,'description':DESCRIPTION,'abstract':WEB_ABSTRACT,'publisher':{'@type':'Organization','name':"Pavel's SDR Lab"},'author':{'@type':'Person','name':'Pavel Uydanov','identifier':'https://orcid.org/0009-0008-0633-9570'},'datePublished':'2026-12-16','version':'1.0','inLanguage':'en','url':URL,'identifier':'https://doi.org/'+DOI,'license':'https://creativecommons.org/licenses/by/4.0/','encoding':{'@type':'MediaObject','contentUrl':URL+REPORT_PDF,'encodingFormat':'application/pdf'},'isPartOf':{'@type':'CreativeWorkSeries','name':'Multichannel 5G Research Testbed'}}
         extra+='\n<script type="application/ld+json">'+json.dumps(data).replace('<','\\u003c')+'</script>'
 
     if structured:
@@ -138,7 +131,7 @@ def main():
     (OUT/'datasets').mkdir(exist_ok=True)
     shutil.copyfile(ROOT/'site-assets/datasets.html',OUT/'datasets/index.html')
     # Explicit public-file allowlist: never copy workspace results or journals.
-    for name in ['eight-channel-5g-testbed.pdf','CITATION.bib','citation.json','LICENSE.md','SHA256SUMS','article.md','README.md']:
+    for name in [REPORT_PDF,'eight-channel-5g-testbed.pdf','CITATION.bib','citation.json','LICENSE.md','SHA256SUMS','article.md','README.md']:
         shutil.copyfile(SOURCE/name,ARTICLE/name)
     for image in ['oai-core-official.png','phase-endpoints.png','phase-rms.png','testbed.jpg','throughput.png','ue.jpg']:
         (ARTICLE/'assets').mkdir(exist_ok=True)
@@ -151,22 +144,29 @@ def main():
     converter=markdown.Markdown(extensions=['tables','fenced_code','toc','sane_lists'])
     rendered=converter.convert(body)
     soup=BeautifulSoup(rendered,'html.parser')
-    soup.find(id='references-and-further-reading').string = 'Annotated reading guide'
+    guide = soup.find(id='references')
+    guide.insert_before(soup.new_tag('span',id='references-and-further-reading'))
+    for i, item in enumerate(guide.find_next('ol').find_all('li'), 1):
+        item['id'] = f'ref-{i}'
+        # Keep links to the former reading-guide sections functional.
+        legacy = {1: 'related-experimental-platforms', 4: '5g-waveforms-coding-and-physical-layer-processing'}
+        if i in legacy:
+            item.insert(0, soup.new_tag('span', id=legacy[i]))
     toc=['<li><a href="#abstract">Abstract</a></li>']
     for heading in soup.find_all('h2'): toc.append(f'<li><a href="#{heading["id"]}">{heading.get_text()}</a></li>')
-    toc.append('<li><a href="#references">References</a></li>')
+
     for table in soup.find_all('table'):
         wrapper=soup.new_tag('div',attrs={'class':'table-scroll','tabindex':'0','role':'region','aria-label':'Scrollable data table'});table.wrap(wrapper)
     for img in soup.find_all('img'):img['loading']='lazy';img['decoding']='async'
     article=f'''<section class="report-intro"><h1>{TITLE}</h1>
-<p class="meta"><strong>Pavel Uydanov</strong> · Pavel's SDR Lab · <a href="https://orcid.org/0009-0008-0633-9570">ORCID</a><br>Technical report · Part I · Version 1.0 · <time datetime="2026-12-16">December 16, 2026</time></p>
+<p class="meta"><strong>Pavel Uydanov</strong> · Pavel's SDR Lab · <a href="https://orcid.org/0009-0008-0633-9570">ORCID</a><br>Technical report {REPORT_NUMBER} · Part I · Version 1.0 · <time datetime="2026-12-16">December 16, 2026</time></p>
 <h2 id="abstract">Abstract</h2>
-<p>{html.escape(WEB_ABSTRACT)}</p></section><div class="actions"><a class="button" href="eight-channel-5g-testbed.pdf">Download PDF</a><a class="button secondary" href="https://doi.org/{DOI}">DOI / Zenodo</a><a class="button secondary" href="CITATION.bib">Cite this report</a></div><p class="notice">The complete web edition of Part I. The PDF is the version of record. Measurements describe the configurations and observation windows reported below.</p><div class="layout"><aside class="toc" aria-label="Article contents"><strong>On this page</strong><ul>{''.join(toc)}</ul></aside><article class="article">{soup}<h2 id="citation">Citation and license</h2><p>Uydanov, P. (2026). <em>{TITLE}</em> (Version 1.0). Zenodo. <a href="https://doi.org/{DOI}">{DOI}</a>.</p><p><a href="CITATION.bib">BibTeX</a> · <a href="citation.json">CSL-JSON</a> · <a href="license.html">License and third-party notice</a> · <a href="article.md">Markdown source</a></p>{REPORT_REFERENCES}</article></div>'''
+<p>{html.escape(WEB_ABSTRACT)}</p></section><div class="actions"><a class="button" href="{REPORT_PDF}">Download PDF</a><a class="button secondary" href="https://doi.org/{DOI}">DOI / Zenodo</a><a class="button secondary" href="CITATION.bib">Cite this report</a></div><p class="notice">Editorial update, December 21, 2026. The <a href="eight-channel-5g-testbed.pdf">original PDF</a> remains the Zenodo version of record (1.0). Measurements are unchanged.</p><div class="layout"><aside class="toc" aria-label="Article contents"><strong>On this page</strong><ul>{''.join(toc)}</ul></aside><article class="article">{soup}<h2 id="citation">Citation and license</h2><p>Uydanov, P. (2026). <em>{TITLE}</em> (Technical report {REPORT_NUMBER}). Pavel’s SDR Lab. Zenodo, version 1.0. <a href="https://doi.org/{DOI}">{DOI}</a>.</p><p><a href="CITATION.bib">BibTeX</a> · <a href="citation.json">CSL-JSON</a> · <a href="license.html">License and third-party notice</a> · <a href="article.md">Markdown source</a></p></article></div>'''
     (ARTICLE/'index.html').write_text(shell(TITLE+' | Pavel Uydanov',DESCRIPTION,URL,article,'../../',True))
     license_text=(SOURCE/'LICENSE.md').read_text().replace('../../LICENSE','https://github.com/upv/Pavel-s_SDR/blob/main/LICENSE')
     (ARTICLE/'license.html').write_text(shell('Publication license | Pavel Uydanov','License and third-party illustration notice.',URL+'license.html','<article class="article">'+markdown.markdown(license_text)+'<p><a href="./">Back to the article</a></p></article>','../../'))
     projects = build_software(ROOT, OUT, shell)
-    landing=f'''<p class="eyebrow">Open research notes &amp; technical reports</p><h1>Building and measuring<br>real 5G systems.</h1><p class="lead">A publication series on software-defined radio, multichannel hardware and experiments with OpenAirInterface and commercial user equipment.</p><p class="meta">Pavel Uydanov · Independent researcher</p><section id="publications" aria-labelledby="publications-title"><h2 id="publications-title">Publications</h2><div class="paper-card"><div class="copy"><p class="eyebrow">Part I · December 16, 2026</p><h2><a href="publications/5g-testbed-part-1/">{TITLE}</a></h2><p>Platform architecture, 5G signal processing and channel estimation, followed by transport, live-traffic, conducted phase-calibration and multi-user experiments.</p><div class="actions"><a class="button" href="publications/5g-testbed-part-1/">Read the article</a><a class="button secondary" href="publications/5g-testbed-part-1/eight-channel-5g-testbed.pdf">PDF</a></div><p class="meta">Technical report · Version 1.0 · <a href="https://doi.org/{DOI}">DOI: {DOI}</a></p></div><img src="publications/5g-testbed-part-1/assets/testbed.jpg" alt="The NVIDIA Spark host and eight-channel P151Q radio testbed"></div></section><section><h2>About this series</h2><p class="lead">Part I establishes the hardware and software platform and documents its initial measurements. Later articles will focus on calibration, channel estimation, multi-user reception and real-time signal processing.</p><p>Each report distinguishes measured results from hypotheses and states the configuration, method and limits of its experiments.</p></section><section id="datasets"><h2>Datasets</h2><p><a href="datasets/">WirelessNN 5G NR PUSCH · 8 RX</a> — Explore four simultaneous uplink streams from two devices, download the measured grids and reproduce a receive-power chart.</p></section>{software_listing(projects)}
+    landing=f'''<p class="eyebrow">Open research notes &amp; technical reports</p><h1>Building and measuring<br>real 5G systems.</h1><p class="lead">A publication series on software-defined radio, multichannel hardware and experiments with OpenAirInterface and commercial user equipment.</p><p class="meta">Pavel Uydanov · Independent researcher</p><section id="publications" aria-labelledby="publications-title"><h2 id="publications-title">Publications</h2><div class="paper-card"><div class="copy"><p class="eyebrow">Part I · December 16, 2026</p><h2><a href="publications/5g-testbed-part-1/">{TITLE}</a></h2><p>Platform architecture, 5G signal processing and channel estimation, followed by transport, live-traffic, conducted phase-calibration and multi-user experiments.</p><div class="actions"><a class="button" href="publications/5g-testbed-part-1/">Read the article</a><a class="button secondary" href="publications/5g-testbed-part-1/{REPORT_PDF}">PDF</a></div><p class="meta">Technical report {REPORT_NUMBER} · Version 1.0 · <a href="https://doi.org/{DOI}">DOI: {DOI}</a></p></div><img src="publications/5g-testbed-part-1/assets/testbed.jpg" alt="The NVIDIA Spark host and eight-channel P151Q radio testbed"></div></section><section><h2>About this series</h2><p class="lead">Part I establishes the hardware and software platform and documents its initial measurements. Later articles will focus on calibration, channel estimation, multi-user reception and real-time signal processing.</p><p>Each report distinguishes measured results from hypotheses and states the configuration, method and limits of its experiments.</p></section><section id="datasets"><h2>Datasets</h2><p><a href="datasets/">WirelessNN 5G NR PUSCH · 8 RX</a> — Explore four simultaneous uplink streams from two devices, download the measured grids and reproduce a receive-power chart.</p></section>{software_listing(projects)}
 <section id="about"><h2>About Pavel’s SDR Lab</h2>
 <p>I’m Pavel Uydanov, an independent researcher working on 5G receivers. I use software-defined radios and commercial devices to study how synchronization, channel estimation and interference affect the signals a base station can decode.</p>
 <p>To reproduce an experiment, start with the <a href="#publications">technical reports</a> and <a href="datasets/">measured uplink data</a>. For questions about the testbed, <a href="https://github.com/upv/Pavel-s_SDR/issues">open a GitHub issue</a> and include your radio model and software version.</p>
