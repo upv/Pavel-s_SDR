@@ -120,6 +120,8 @@ def shell(title, description, canonical, body, prefix, scholarly=False, structur
     if structured:
         extra += '\n<script type="application/ld+json">' + json.dumps(structured).replace('<','\\u003c') + '</script>'
     software_nav = f'<a href="{prefix}index.html#software">Software</a>' if canonical == BASE or structured else ''
+    if canonical == BASE:
+        software_nav += '<a href="datasets/">Datasets</a>'
     social = '<meta name="twitter:card" content="summary">' if structured else f'<meta property="og:image" content="{URL}assets/testbed.jpg"><meta name="twitter:card" content="summary_large_image">'
     footer = f'<a href="{prefix}index.html#software">Research software</a><a href="https://doi.org/{DOI}">Technical report DOI</a><a href="https://zenodo.org/communities/wireless-intelligence-lab/">Pavel\'s SDR Lab on Zenodo</a>' if structured else f'<a href="{prefix}publications/5g-testbed-part-1/license.html">CC BY 4.0 · third-party illustration exception</a><a href="https://doi.org/{DOI}">Version of record on Zenodo</a><a href="https://zenodo.org/communities/wireless-intelligence-lab/">Pavel\'s SDR Lab on Zenodo</a>'
     return f'''<!doctype html>
@@ -133,6 +135,8 @@ def shell(title, description, canonical, body, prefix, scholarly=False, structur
 def main():
     ARTICLE.mkdir(parents=True,exist_ok=True)
     shutil.copyfile(ROOT/'site-assets/style.css',OUT/'style.css')
+    (OUT/'datasets').mkdir(exist_ok=True)
+    shutil.copyfile(ROOT/'site-assets/datasets.html',OUT/'datasets/index.html')
     # Explicit public-file allowlist: never copy workspace results or journals.
     for name in ['eight-channel-5g-testbed.pdf','CITATION.bib','citation.json','LICENSE.md','SHA256SUMS','article.md','README.md']:
         shutil.copyfile(SOURCE/name,ARTICLE/name)
@@ -162,7 +166,7 @@ def main():
     license_text=(SOURCE/'LICENSE.md').read_text().replace('../../LICENSE','https://github.com/upv/Pavel-s_SDR/blob/main/LICENSE')
     (ARTICLE/'license.html').write_text(shell('Publication license | Pavel Uydanov','License and third-party illustration notice.',URL+'license.html','<article class="article">'+markdown.markdown(license_text)+'<p><a href="./">Back to the article</a></p></article>','../../'))
     projects = build_software(ROOT, OUT, shell)
-    landing=f'''<p class="eyebrow">Open research notes &amp; technical reports</p><h1>Building and measuring<br>real 5G systems.</h1><p class="lead">A publication series on software-defined radio, multichannel hardware and experiments with OpenAirInterface and commercial user equipment.</p><p class="meta">Pavel Uydanov · Independent researcher</p><section id="publications" aria-labelledby="publications-title"><h2 id="publications-title">Publications</h2><div class="paper-card"><div class="copy"><p class="eyebrow">Part I · December 16, 2026</p><h2><a href="publications/5g-testbed-part-1/">{TITLE}</a></h2><p>Platform architecture, 5G signal processing and channel estimation, followed by transport, live-traffic, conducted phase-calibration and multi-user experiments.</p><div class="actions"><a class="button" href="publications/5g-testbed-part-1/">Read the article</a><a class="button secondary" href="publications/5g-testbed-part-1/eight-channel-5g-testbed.pdf">PDF</a></div><p class="meta">Technical report · Version 1.0 · <a href="https://doi.org/{DOI}">DOI: {DOI}</a></p></div><img src="publications/5g-testbed-part-1/assets/testbed.jpg" alt="The NVIDIA Spark host and eight-channel P151Q radio testbed"></div></section><section><h2>About this series</h2><p class="lead">Part I establishes the hardware and software platform and documents its initial measurements. Later articles will focus on calibration, channel estimation, multi-user reception and real-time signal processing.</p><p>Each report distinguishes measured results from hypotheses and states the configuration, method and limits of its experiments.</p></section>{software_listing(projects)}'''
+    landing=f'''<p class="eyebrow">Open research notes &amp; technical reports</p><h1>Building and measuring<br>real 5G systems.</h1><p class="lead">A publication series on software-defined radio, multichannel hardware and experiments with OpenAirInterface and commercial user equipment.</p><p class="meta">Pavel Uydanov · Independent researcher</p><section id="publications" aria-labelledby="publications-title"><h2 id="publications-title">Publications</h2><div class="paper-card"><div class="copy"><p class="eyebrow">Part I · December 16, 2026</p><h2><a href="publications/5g-testbed-part-1/">{TITLE}</a></h2><p>Platform architecture, 5G signal processing and channel estimation, followed by transport, live-traffic, conducted phase-calibration and multi-user experiments.</p><div class="actions"><a class="button" href="publications/5g-testbed-part-1/">Read the article</a><a class="button secondary" href="publications/5g-testbed-part-1/eight-channel-5g-testbed.pdf">PDF</a></div><p class="meta">Technical report · Version 1.0 · <a href="https://doi.org/{DOI}">DOI: {DOI}</a></p></div><img src="publications/5g-testbed-part-1/assets/testbed.jpg" alt="The NVIDIA Spark host and eight-channel P151Q radio testbed"></div></section><section><h2>About this series</h2><p class="lead">Part I establishes the hardware and software platform and documents its initial measurements. Later articles will focus on calibration, channel estimation, multi-user reception and real-time signal processing.</p><p>Each report distinguishes measured results from hypotheses and states the configuration, method and limits of its experiments.</p></section><section id="datasets"><h2>Datasets</h2><p><a href="datasets/">WirelessNN 5G NR PUSCH · 8 RX</a> — Explore four simultaneous uplink streams from two devices, download the measured grids and reproduce a receive-power chart.</p></section>{software_listing(projects)}'''
     (OUT/'index.html').write_text(shell("Pavel's SDR Lab | SDR & 5G research",LANDING_DESCRIPTION,BASE,landing,''))
     (OUT/'404.html').write_text(shell('Page not found | Pavel Uydanov','This page could not be found.',BASE+'404.html','<h1>Page not found</h1><p><a href="'+BASE+'">Return to publications</a></p>',BASE))
     (OUT/'.nojekyll').write_text('')
@@ -170,8 +174,8 @@ def main():
         key = SEARCH_CONFIG['indexnow_key']
         (OUT / (key + '.txt')).write_text(key, encoding='utf-8')
     (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+BASE+'sitemap.xml\n')
-    (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+u+'</loc></url>' for u in [BASE,URL]+[canonical_url(p) for p in projects])+'</urlset>\n')
-    print(json.dumps({'html_pages':4+len(projects),'diagrams':4,'source_bytes':len(source.encode()),'article_url':URL}))
+    (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+u+'</loc></url>' for u in [BASE,URL,BASE+'datasets/']+[canonical_url(p) for p in projects])+'</urlset>\n')
+    print(json.dumps({'html_pages':5+len(projects),'diagrams':4,'source_bytes':len(source.encode()),'article_url':URL}))
 
 
 if __name__ == '__main__':
