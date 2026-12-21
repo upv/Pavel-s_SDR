@@ -20,7 +20,7 @@ Orange Pi AI Pro (Ascend). Синхронизация по последоват�
 
 | Папка | Что внутри |
 |---|---|
-| [`nr_pusch_e316/`](nr_pusch_e316/README.md) | Приёмник и передатчик 5G NR PUSCH из симулятора WirelessNN для ANTSDR E316 |
+| [`nr_pusch_e316/`](nr_pusch_e316/README.md) | 5G NR PUSCH test transmitter and receiver for ANTSDR E316, based on WirelessNN |
 | [`Code_TT/`](Code_TT) | Задачи по синхронизации: корреляция ZC (`zc_rs.py`), оценка STO и CFO по CP (`zc_part2.py`) |
 | [`tests/`](tests) | Тесты pytest для `Code_TT` |
 | [`archive/`](archive) | Ранние скрипты и ноутбуки (Pluto, E310, Kraken, Ascend, GNU Radio), записи сигналов |
