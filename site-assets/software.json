@@ -39,8 +39,8 @@
     "slug": "svd-lab",
     "shortName": "SVD Lab",
     "repo": "Pavel-s_SVD",
-    "version": "v0.3.0",
-    "doi": "10.5281/zenodo.25297972",
+    "version": "v0.4.0",
+    "doi": "10.5281/zenodo.25590171",
     "description": "A numerical linear algebra research toolkit for benchmarking singular value decomposition and matrix factorization methods on CPU and GPU using accuracy, orthogonality and runtime measurements.",
     "use": "SVD Lab is designed for algorithm developers who want to implement or compare an SVD method under a shared test protocol. It supports experiments with Python, C++ and CUDA implementations and a fixed collection of test matrices.",
     "features": [
@@ -70,7 +70,7 @@
       "numerical accuracy",
       "research software"
     ],
-    "date": "2026-12-16"
+    "date": "2026-12-24"
   },
   {
     "slug": "sdr-lab",

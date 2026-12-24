@@ -1,6 +1,7 @@
 """Render reviewed software landing pages and their discoverable links."""
 import html
 import json
+from datetime import date
 from pathlib import Path
 
 LAB = "https://upv.github.io/Pavel-s_SDR/"
@@ -29,6 +30,9 @@ def canonical_url(project):
 
 def load_projects(root):
     return json.loads((root / "site-assets/software.json").read_text(encoding="utf-8"))
+
+def published_label(iso_date):
+    return date.fromisoformat(iso_date).strftime("%B %-d, %Y")
 
 def capture_links(project):
     if project["slug"] != "wirelessnn":
@@ -80,7 +84,7 @@ def render_software(p, projects, shell):
     body = f'''<article class="article"><p class="back"><a href="../../#software">All research software</a></p>
 <p class="eyebrow">Open research software · {esc(p["version"])}</p><h1>{esc(p["title"])}</h1>
 <p class="lead">{esc(p["description"])}</p>
-<p class="meta">Pavel Uydanov · <a href="{ORCID}">ORCID 0009-0008-0633-9570</a> · <time datetime="{p["date"]}">December 16, 2026</time></p>
+<p class="meta">Pavel Uydanov · <a href="{ORCID}">ORCID 0009-0008-0633-9570</a> · <time datetime="{p["date"]}">{published_label(p["date"])}</time></p>
 <div class="actions"><a class="button" href="{doi_url(p)}">Archived release (DOI)</a><a class="button secondary" href="{release_url(p)}">GitHub release</a><a class="button secondary" href="{repo_url(p)}">Source repository</a></div>
 {capture_section(p)}<h2>Research scope</h2><p>{esc(p["use"])}</p><h2>Features and experiments</h2><ul>{features}</ul>
 <h2>Reproducibility</h2><p>{esc(p["repro"])}</p><p class="notice">{esc(p["limits"])}</p>
