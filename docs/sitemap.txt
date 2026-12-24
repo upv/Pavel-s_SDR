@@ -1,0 +1,6 @@
+https://upv.github.io/Pavel-s_SDR/
+https://upv.github.io/Pavel-s_SDR/publications/5g-testbed-part-1/
+https://upv.github.io/Pavel-s_SDR/datasets/
+https://upv.github.io/Pavel-s_SDR/software/wirelessnn/
+https://upv.github.io/Pavel-s_SDR/software/svd-lab/
+https://upv.github.io/Pavel-s_SDR/software/sdr-lab/
